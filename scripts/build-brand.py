@@ -45,23 +45,17 @@ ANDON = "#E09F5A"  # lantern amber
 
 
 def mark(ink, light=ANDON):
-    """The eave, the lantern and the veranda floor, on a 64-unit grid."""
-    return (
-        f'<path d="M4 13Q32 17.5 60 13L55 20H9Z" fill="{ink}" stroke="{ink}" '
-        f'stroke-width="2" stroke-linejoin="round"/>'
-        f'<circle cx="32" cy="33" r="8" fill="{light}"/>'
-        f'<rect x="10" y="46" width="44" height="6" rx="2" fill="{ink}"/>'
+    """The eave, the lit shoji of the inner room, the veranda's post and its
+    floor, on a 64-unit grid. No circles: nothing that reads as a sun or flag."""
+    shoji = "".join(
+        f'<rect x="{x}" y="23" width="6" height="20" rx="0.75" fill="{light}"/>' for x in (10, 18, 26)
     )
-
-
-def halo(cx=32, cy=33, r=19):
-    """The lantern's soft glow, for large icons only."""
     return (
-        '<defs><radialGradient id="halo">'
-        f'<stop offset="0" stop-color="{ANDON}" stop-opacity=".32"/>'
-        f'<stop offset="1" stop-color="{ANDON}" stop-opacity="0"/>'
-        "</radialGradient></defs>"
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#halo)"/>'
+        f'<path d="M4 14H60L55 20H9Z" fill="{ink}" stroke="{ink}" '
+        f'stroke-width="2" stroke-linejoin="round"/>'
+        + shoji
+        + f'<rect x="46" y="20" width="4" height="26" fill="{ink}"/>'
+        f'<rect x="6" y="46" width="52" height="6" rx="2" fill="{ink}"/>'
     )
 
 
@@ -77,10 +71,9 @@ def svg(body, width=64, height=64, title=None):
     )
 
 
-def tile(glow=False):
-    """Rounded sumi tile: the favicon and the 'any' app icons."""
-    inner = (halo() if glow else "") + mark(KINARI)
-    return svg(f'<rect width="64" height="64" rx="14" fill="{SUMI}"/>' + scaled(inner, 0.8), title="Engawa")
+def tile():
+    """Rounded sumi tile: the 'any' app icons."""
+    return svg(f'<rect width="64" height="64" rx="14" fill="{SUMI}"/>' + scaled(mark(KINARI), 0.8), title="Engawa")
 
 
 def favicon():
@@ -97,7 +90,7 @@ def favicon():
 
 def full_bleed(scale):
     """Square sumi ground for platforms that apply their own mask."""
-    return svg(f'<rect width="64" height="64" fill="{SUMI}"/>' + scaled(halo() + mark(KINARI), scale), title="Engawa")
+    return svg(f'<rect width="64" height="64" fill="{SUMI}"/>' + scaled(mark(KINARI), scale), title="Engawa")
 
 
 def png(svg_text, size):
@@ -186,10 +179,9 @@ def main():
     (BRAND / "lockup-reversed.svg").write_text(lockup(KINARI, "#B5AD9C"))
     (BRAND / "palette.svg").write_text(palette())
 
-    # Small sizes come from the flat tile; large ones get the lantern's glow.
     (PUBLIC / "favicon.ico").write_bytes(ico([(s, png(tile(), s)) for s in (16, 32, 48)]))
-    (PUBLIC / "icon-192.png").write_bytes(png(tile(glow=True), 192))
-    (PUBLIC / "icon-512.png").write_bytes(png(tile(glow=True), 512))
+    (PUBLIC / "icon-192.png").write_bytes(png(tile(), 192))
+    (PUBLIC / "icon-512.png").write_bytes(png(tile(), 512))
     (PUBLIC / "apple-touch-icon.png").write_bytes(png(full_bleed(0.72), 180))
     (PUBLIC / "icon-maskable-512.png").write_bytes(png(full_bleed(0.62), 512))
 
