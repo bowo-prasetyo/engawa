@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
-import { loadHours, currentLitHour, nextLitHour } from '../services/hours.js'
+import { loadHours, currentLitHour, nextLitHour, originZones } from '../services/hours.js'
 import { localDateKey } from '../services/prompts.js'
 import { useI18n } from '../i18n/index.js'
 
@@ -60,12 +60,17 @@ export function useLitHours({ tick = 5000 } = {}) {
     return t('teahouse.whenLater', { ...params, day: weekday })
   }
 
-  /** "21:00 in Japan": the time where the lit hour belongs. */
+  /**
+   * "9:00 PM in Japan", or for an hour anchored to UTC its reference cities:
+   * "9:00 PM in New York · 6:00 PM in Los Angeles · 11:00 PM in São Paulo".
+   * Each city's time comes from Intl, so daylight saving is always right.
+   */
   function origin(occurrence) {
-    return t('teahouse.originTime', {
-      time: time(occurrence.start, occurrence.hour.timeZone),
-      place: localized(occurrence.hour.place),
-    })
+    return originZones(occurrence.hour)
+      .map(({ timeZone, name }) => t('teahouse.originTime', { time: time(occurrence.start, timeZone), place: localized(name) }))
+      // Keep each city's time on one line; lines may break between cities.
+      .map((part) => part.replace(/ /g, '\u00a0'))
+      .join(' · ')
   }
 
   return { hours, failed, now, current, next, localized, time, when, origin, update }

@@ -142,6 +142,15 @@ export function nextLitHour(hours, now) {
   return best
 }
 
+/**
+ * The places whose clocks name a lit hour: its reference cities if it has
+ * them (useful for hours anchored to UTC), otherwise its own zone and place.
+ */
+export function originZones(litHour) {
+  if (Array.isArray(litHour.references) && litHour.references.length) return litHour.references
+  return [{ timeZone: litHour.timeZone, name: litHour.place }]
+}
+
 /** Bells ring at the start of a lit hour and every 20 minutes during it. */
 export function bellTimes(occurrence, every = 20 * MINUTE) {
   const times = []

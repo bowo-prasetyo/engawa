@@ -99,6 +99,16 @@ export function validateHours(hours) {
       if (!isNonEmpty(h.label?.[lang])) errors.push(`${where}: label.${lang} is required`)
       if (!isNonEmpty(h.place?.[lang])) errors.push(`${where}: place.${lang} is required`)
     }
+    if (h.references != null) {
+      if (!Array.isArray(h.references) || h.references.length < 1 || h.references.length > 4) {
+        errors.push(`${where}: references must list 1 to 4 reference cities`)
+      } else {
+        h.references.forEach((r, j) => {
+          if (!isNonEmpty(r?.timeZone) || !isValidTimeZone(r.timeZone)) errors.push(`${where}: references[${j}].timeZone must be an IANA time zone`)
+          for (const lang of LANGUAGES) if (!isNonEmpty(r?.name?.[lang])) errors.push(`${where}: references[${j}].name.${lang} is required`)
+        })
+      }
+    }
   })
   // Only look for overlaps once every entry is well formed.
   if (!errors.length) for (const pair of findOverlaps(hours)) errors.push(`hours.json: ${pair} overlap; lit hours must not overlap`)

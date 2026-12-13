@@ -125,11 +125,13 @@ onBeforeUnmount(() => {
     <section class="status panel" aria-live="polite">
       <template v-if="current">
         <p class="lead">{{ t('teahouse.litNow', { label: localized(current.hour.label), end: time(current.end) }) }}</p>
-        <p class="muted small">{{ origin(current) }} · {{ t('teahouse.together') }}</p>
+        <p class="muted small">{{ origin(current) }}</p>
+        <p class="muted small">{{ t('teahouse.together') }}</p>
       </template>
       <template v-else-if="next">
         <p class="lead">{{ t('teahouse.resting', { label: localized(next.hour.label), when: when(next.start) }) }}</p>
-        <p class="muted small">{{ origin(next) }} · {{ t('teahouse.restingNote') }}</p>
+        <p class="muted small">{{ origin(next) }}</p>
+        <p class="muted small">{{ t('teahouse.restingNote') }}</p>
       </template>
     </section>
 
@@ -198,6 +200,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .lead { font-family: var(--font-serif); font-size: 1.15rem; margin: 0 0 0.25rem; }
+.status p { margin: 0 0 0.25rem; }
 .status p:last-child { margin-bottom: 0; }
 .breath { text-align: center; }
 .hearth {

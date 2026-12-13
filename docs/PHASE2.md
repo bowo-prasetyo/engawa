@@ -39,7 +39,7 @@ Bells ring only while the visitor has sound playing. One timer looks for the nex
 During a lit hour the card is `prompts[fnv1a("2026-12-13T12:00Z") mod n]`. "Draw another for yourself" replaces it locally until the lit hour changes. Outside lit hours the room shows the daily card, the same as the journal.
 
 ### Calendar file
-`toIcs` writes one recurring event per lit hour: `DTSTART` in UTC, `DURATION`, and `RRULE:FREQ=DAILY` (or `WEEKLY;BYDAY=…`, with weekdays shifted when the zone's date differs from UTC's). Lines are folded at 75 octets and text is escaped as RFC 5545 requires. Writing times in UTC keeps the file small and avoids a `VTIMEZONE` block; the cost is that a lit hour in a zone with daylight saving would move by an hour in the calendar twice a year. None of the current lit hours (Tokyo, Jakarta, UTC) observe daylight saving. If one is added that does, the file should switch to `TZID` with a `VTIMEZONE`.
+`toIcs` writes one recurring event per lit hour: `DTSTART` in UTC, `DURATION`, and `RRULE:FREQ=DAILY` (or `WEEKLY;BYDAY=…`, with weekdays shifted when the zone's date differs from UTC's). Lines are folded at 75 octets and text is escaped as RFC 5545 requires. Writing times in UTC keeps the file small and avoids a `VTIMEZONE` block; the cost is that a lit hour in a zone with daylight saving would move by an hour in the calendar twice a year. None of the current lit hours (Tokyo, Jakarta, and the two anchored to UTC) observe daylight saving. If one is added that does, the file should switch to `TZID` with a `VTIMEZONE`.
 
 ### Overlap check
 The validator converts every lit hour to UTC occurrences over two fortnights, one in January and one in July, and fails if any two overlap. Checking both catches lit hours that only collide while daylight saving is in effect.
@@ -54,5 +54,5 @@ Lit-hour labels and places appear in serif headings, so `scripts/subset-fonts.py
 
 ## Not done here
 
-* Lit hours for the Americas or other regions (DESIGN.md §11): adding one is a pull request to `hours.json`.
+* Lit hours for other regions (DESIGN.md §11): adding one is a pull request to `hours.json`. (The Americas hour, 02:00–03:00 UTC, was added after Phase 2 shipped, together with reference cities: hours anchored to UTC are named by a few cities' local times instead of "in UTC". The browser computes each city's time with `Intl`, so daylight saving needs no upkeep. Spaces inside each city's text are non-breaking, so on a phone a line breaks only between cities.)
 * Fluent-speaker review of the Japanese and Indonesian tea-house text.

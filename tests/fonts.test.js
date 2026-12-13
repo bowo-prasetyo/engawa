@@ -19,7 +19,11 @@ describe('self-hosted font subset', () => {
       ...strings(messages),
       ...prompts.flatMap((p) => Object.values(p.text)),
       ...support.flatMap((s) => Object.values(s.name)),
-      ...hours.flatMap((h) => [...Object.values(h.label), ...Object.values(h.place)]),
+      ...hours.flatMap((h) => [
+        ...Object.values(h.label),
+        ...Object.values(h.place),
+        ...(h.references ?? []).flatMap((r) => Object.values(r.name)),
+      ]),
     ].join('')
     const missing = [...new Set(text)].filter((c) => !/\s/.test(c) && !available.has(c))
     expect(missing.join(''), 'Run `npm run fonts` to rebuild the font subset').toBe('')
