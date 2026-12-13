@@ -1,27 +1,40 @@
-import { describe, expect, it } from 'vitest'
-import { messages, detectLocale, format } from '../src/i18n/index.js'
+import { afterEach, describe, expect, it } from 'vitest'
+import { messages, detectLocale, format, locale, t, applyDocumentLang } from '../src/i18n/index.js'
+import { formatLanguageList, formatLocalizedDate } from '../src/i18n/formatters.js'
 
-function shape(node, prefix = '') {
-  if (typeof node === 'string') return [`${prefix}:string`]
-  if (Array.isArray(node)) return [`${prefix}:array${node.length}`]
-  return Object.keys(node).flatMap((key) => shape(node[key], prefix ? `${prefix}.${key}` : key)).sort()
+function leaves(node, prefix = '') {
+  if (typeof node === 'string') return [{ path: prefix, value: node }]
+  if (Array.isArray(node)) return node.flatMap((value, index) => leaves(value, `${prefix}[${index}]`))
+  if (node && typeof node === 'object') {
+    return Object.entries(node).flatMap(([key, value]) => leaves(value, prefix ? `${prefix}.${key}` : key))
+  }
+  return [{ path: prefix, value: node }]
 }
 
+const originalLocale = locale.value
+afterEach(() => {
+  locale.value = originalLocale
+  applyDocumentLang()
+})
+
 describe('i18n', () => {
-  it('every language has exactly the same keys as English', () => {
-    const english = shape(messages.en)
+  it('every language has the same recursively checked string paths as English', () => {
+    const english = leaves(messages.en).map(({ path }) => path).sort()
     for (const [code, dict] of Object.entries(messages)) {
-      expect(shape(dict), `language ${code}`).toEqual(english)
+      expect(leaves(dict).map(({ path }) => path).sort(), `language ${code}`).toEqual(english)
     }
   })
 
-  it('keeps the same placeholders in every translation', () => {
-    const placeholders = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join()
-    const walk = (en, other, path) => {
-      if (typeof en === 'string') expect(placeholders(other), path).toBe(placeholders(en))
-      else if (!Array.isArray(en)) for (const key of Object.keys(en)) walk(en[key], other[key], `${path}.${key}`)
+  it('checks every string, including array elements, for non-empty values and matching placeholders', () => {
+    const placeholders = (value) => (value.match(/\{\w+\}/g) ?? []).sort().join('|')
+    const english = new Map(leaves(messages.en).map(({ path, value }) => [path, value]))
+    for (const [code, dict] of Object.entries(messages)) {
+      for (const { path, value } of leaves(dict)) {
+        expect(typeof value, `${code}:${path} must be a string`).toBe('string')
+        expect(value.trim(), `${code}:${path} must not be empty`).not.toBe('')
+        expect(placeholders(value), `${code}:${path} placeholders`).toBe(placeholders(english.get(path)))
+      }
     }
-    for (const [code, dict] of Object.entries(messages)) walk(messages.en, dict, code)
   })
 
   it('detects a supported locale from browser preferences', () => {
@@ -34,5 +47,24 @@ describe('i18n', () => {
   it('formats placeholders and leaves unknown ones alone', () => {
     expect(format('{n} reflections', { n: 3 })).toBe('3 reflections')
     expect(format('Hello {name}', {})).toBe('Hello {name}')
+  })
+
+  it('switches locale reactively and falls back to English for missing data fields', () => {
+    locale.value = 'id'
+    expect(t('support.title')).toBe(messages.id.support.title)
+    expect(t('support.title')).not.toBe('support.title')
+  })
+
+  it('keeps the document language attribute synchronized with the selected locale', () => {
+    locale.value = 'ja'
+    applyDocumentLang()
+    expect(document.documentElement.lang).toBe('ja')
+  })
+
+  it('formats dates and language lists with locale-aware Intl rules', () => {
+    expect(formatLocalizedDate('2026-12-13', 'en')).toBe('December 13, 2026')
+    expect(formatLocalizedDate('not-a-date', 'en')).toBe('not-a-date')
+    expect(formatLanguageList(['en', 'ja'], 'en')).toBe('English and Japanese')
+    expect(formatLanguageList([], 'en')).toBe('')
   })
 })

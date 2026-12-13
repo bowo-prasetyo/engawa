@@ -11,8 +11,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "validate:data": "node scripts/validate-data.js",
-    "check": "npm run validate:data && npm test && npm run build",
+    "check": "npm run validate:data && npm run i18n:report && npm test && npm run build",
     "fonts": "python3 scripts/subset-fonts.py",
+    "i18n:report": "node scripts/i18n-report.js",
     "brand": "python3 scripts/build-brand.py"
   },
   "dependencies": {

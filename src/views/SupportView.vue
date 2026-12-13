@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useI18n } from '../i18n/index.js'
 import { loadSupport, verifiedFor, REGIONS } from '../services/support.js'
+import { formatLanguageList, formatLocalizedDate } from '../i18n/formatters.js'
 
 const { t, locale } = useI18n()
 const resources = shallowRef([])
@@ -18,8 +19,9 @@ onMounted(async () => {
 const shown = computed(() => verifiedFor(resources.value, region.value))
 const regionName = (code) =>
   code === 'ALL' ? t('support.allRegions') : new Intl.DisplayNames([locale.value], { type: 'region' }).of(code)
-const languageNames = (codes) =>
-  codes.map((code) => new Intl.DisplayNames([locale.value], { type: 'language' }).of(code)).join(', ')
+const languageNames = (codes) => formatLanguageList(codes, locale.value)
+const dateText = (iso) => formatLocalizedDate(iso, locale.value)
+const fieldLang = (value) => (value && typeof value === 'object' && value[locale.value] ? locale.value : 'en')
 const field = (value) => (typeof value === 'string' ? value : value?.[locale.value] ?? value?.en ?? '')
 </script>
 
@@ -41,7 +43,7 @@ const field = (value) => (typeof value === 'string' ? value : value?.[locale.val
       <p v-if="!shown.length" class="muted pending">{{ t('support.pending') }}</p>
       <ul v-else class="lines">
         <li v-for="line in shown" :key="line.id" class="panel">
-          <h3>{{ field(line.name) }}</h3>
+          <h3 :lang="fieldLang(line.name)">{{ field(line.name) }}</h3>
           <dl>
             <template v-if="line.contact.phone">
               <dt>{{ t('support.phone') }}</dt>
@@ -73,7 +75,7 @@ const field = (value) => (typeof value === 'string' ? value : value?.[locale.val
             <dt>{{ t('support.languages') }}</dt>
             <dd>{{ languageNames(line.languages) }}</dd>
           </dl>
-          <p class="muted small">{{ t('support.verified', { date: line.last_verified }) }}</p>
+          <p class="muted small">{{ t('support.verified', { date: dateText(line.last_verified) }) }}</p>
         </li>
       </ul>
     </section>
