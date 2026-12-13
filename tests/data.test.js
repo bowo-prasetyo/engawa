@@ -41,6 +41,10 @@ describe('data validation', () => {
     expect(validateSupport([{ ...verified, contact: { phone: '119 ext. 8', dial: '119 ext 8' } }], today).errors.join()).toMatch(/digits only/)
     expect(validateSupport([{ ...verified, last_verified: '2026/12/13' }], today).errors.join()).toMatch(/YYYY-MM-DD/)
     expect(validateSupport([{ ...verified, hours: '24 hours' }], today).errors.join()).toMatch(/hours must be an object/)
+    const several = { phones: [{ label: { en: 'Free call' }, phone: '0120-000-000', dial: '0120000000', hours: { en: 'Daily' } }] }
+    expect(validateSupport([{ ...verified, contact: several }], today).errors).toEqual([])
+    const broken = { phones: [{ label: {}, phone: '0120-000-000', dial: '0120-000-000' }] }
+    expect(validateSupport([{ ...verified, contact: broken }], today).errors.join()).toMatch(/phones\[0\]\.dial.*phones\[0\]\.label/)
   })
 
   it('never shows unverified support entries', () => {
@@ -48,7 +52,7 @@ describe('data validation', () => {
     expect(verifiedFor(list, 'JP').map((r) => r.id)).toEqual(['jp-example', 'c'])
     expect(verifiedFor(list, 'ID').map((r) => r.id)).toEqual(['c'])
     const shipped = read('support.json')
-    expect(verifiedFor(shipped, 'JP').map((r) => r.id)).toEqual(['intl-findahelpline', 'jp-yorisoi-hotline'])
+    expect(verifiedFor(shipped, 'JP').map((r) => r.id)).toEqual(['intl-findahelpline', 'jp-inochi-no-denwa', 'jp-yorisoi-hotline'])
     expect(verifiedFor(shipped, 'ID').map((r) => r.id)).toEqual(['intl-findahelpline', 'id-kemenkes-mental-health'])
   })
 })

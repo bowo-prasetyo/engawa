@@ -50,6 +50,18 @@ const field = (value) => (typeof value === 'string' ? value : value?.[locale.val
                 <template v-else>{{ line.contact.phone }}</template>
               </dd>
             </template>
+            <template v-if="line.contact.phones?.length">
+              <dt>{{ t('support.phone') }}</dt>
+              <dd>
+                <ul class="phones">
+                  <li v-for="number in line.contact.phones" :key="number.dial">
+                    <a :href="`tel:${number.dial}`">{{ number.phone }}</a>
+                    <span class="phone-label">{{ field(number.label) }}</span>
+                    <span v-if="number.hours" class="muted small phone-hours">{{ field(number.hours) }}</span>
+                  </li>
+                </ul>
+              </dd>
+            </template>
             <template v-if="line.contact.web">
               <dt>{{ t('support.web') }}</dt>
               <dd><a :href="line.contact.web" rel="noopener noreferrer" target="_blank">{{ line.contact.web }}</a></dd>
@@ -78,4 +90,7 @@ const field = (value) => (typeof value === 'string' ? value : value?.[locale.val
 dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 0 0 0.5rem; }
 dt { color: var(--text-muted); }
 dd { margin: 0; overflow-wrap: anywhere; }
+.phones { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.phone-label { margin-left: 0.5rem; }
+.phone-hours { display: block; }
 </style>
