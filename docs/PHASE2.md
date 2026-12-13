@@ -55,4 +55,4 @@ Lit-hour labels and places appear in serif headings, so `scripts/subset-fonts.py
 ## Not done here
 
 * Lit hours for other regions (DESIGN.md §11): adding one is a pull request to `hours.json`. (The Americas hour, 02:00–03:00 UTC, was added after Phase 2 shipped, together with reference cities: hours anchored to UTC are named by a few cities' local times instead of "in UTC". The browser computes each city's time with `Intl`, so daylight saving needs no upkeep. Spaces inside each city's text are non-breaking, so on a phone a line breaks only between cities.)
-* Fluent-speaker review of the Japanese and Indonesian tea-house text.
+* ~~Fluent-speaker review of the Japanese and Indonesian tea-house text.~~ Done 2026-12-13 as part of the full translation review (see [TRANSLATING.md](TRANSLATING.md)).
