@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 import { useI18n } from '../i18n/index.js'
 import { useTheme } from '../composables/useTheme.js'
+import BrandMark from './BrandMark.vue'
 
 const { t, locale, setLocale, LOCALES, messages } = useI18n()
 const { theme, setTheme, THEMES } = useTheme()
@@ -11,6 +12,7 @@ const themeLabel = { auto: 'settings.themeAuto', day: 'settings.themeDay', night
 <template>
   <header class="header">
     <RouterLink to="/" class="brand">
+      <BrandMark :size="34" />
       <span class="brand-ja" lang="ja">縁側</span>
       <span class="brand-en" v-if="locale !== 'ja'">{{ t('brand.name') }}</span>
     </RouterLink>
@@ -54,14 +56,15 @@ const themeLabel = { auto: 'settings.themeAuto', day: 'settings.themeDay', night
 }
 .brand {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.6rem;
   color: var(--text);
   text-decoration: none;
   font-family: var(--font-serif);
 }
-.brand-ja { font-size: 1.4rem; letter-spacing: 0.1em; }
-.brand-en { color: var(--text-muted); letter-spacing: 0.08em; }
+.brand .brand-mark { margin-right: 0.15rem; }
+.brand-ja { font-size: 1.4rem; letter-spacing: 0.1em; line-height: 1; }
+.brand-en { color: var(--text-muted); letter-spacing: 0.08em; line-height: 1; }
 .nav {
   display: flex;
   flex-wrap: wrap;

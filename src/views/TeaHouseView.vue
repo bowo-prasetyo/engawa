@@ -216,7 +216,7 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(224, 159, 90, 0.42) 0%, rgba(224, 159, 90, 0.14) 45%, transparent 70%);
+  background: radial-gradient(circle, rgb(var(--andon-rgb) / 0.42) 0%, rgb(var(--andon-rgb) / 0.14) 45%, transparent 70%);
   transform: scale(calc(0.55 + var(--level) * 0.45));
   opacity: calc(0.45 + var(--level) * 0.55);
 }
@@ -224,11 +224,11 @@ onBeforeUnmount(() => {
   width: 22%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, #f2c48d, var(--accent) 70%);
+  background: radial-gradient(circle at 40% 40%, #f2c48d, var(--lantern) 70%);
   opacity: 0.5;
   transition: opacity var(--slower) var(--ease), box-shadow var(--slower) var(--ease);
 }
-.lit .ember { opacity: 0.9; box-shadow: 0 0 2.5rem rgba(224, 159, 90, 0.45); }
+.lit .ember { opacity: 0.9; box-shadow: 0 0 2.5rem rgb(var(--andon-rgb) / 0.45); }
 .ripple {
   position: absolute;
   width: 22%;

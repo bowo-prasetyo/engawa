@@ -12,7 +12,8 @@
     "test": "vitest run",
     "validate:data": "node scripts/validate-data.js",
     "check": "npm run validate:data && npm test && npm run build",
-    "fonts": "python3 scripts/subset-fonts.py"
+    "fonts": "python3 scripts/subset-fonts.py",
+    "brand": "python3 scripts/build-brand.py"
   },
   "dependencies": {
     "idb": "^8.0.4",
