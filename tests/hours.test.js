@@ -46,14 +46,16 @@ describe('lit hours', () => {
     expect(jp.id).toBe('2026-12-13T12:00Z')
     expect(currentLitHour(hours, at('2026-12-13T14:59:59Z')).hour.id).toBe('id-evening')
     expect(currentLitHour(hours, at('2026-12-13T20:00:00Z')).hour.id).toBe('world')
+    expect(currentLitHour(hours, at('2026-12-14T02:59:00Z')).hour.id).toBe('americas-evening')
     expect(currentLitHour(hours, at('2026-12-13T13:00:00Z'))).toBeNull()
   })
 
   it('finds the next lit hour, including across midnight', () => {
     expect(nextLitHour(hours, at('2026-12-13T12:30:00Z')).hour.id).toBe('id-evening')
     const next = nextLitHour(hours, at('2026-12-13T21:30:00Z'))
-    expect(next.hour.id).toBe('jp-evening')
-    expect(next.id).toBe('2026-12-14T12:00Z')
+    expect(next.hour.id).toBe('americas-evening')
+    expect(next.id).toBe('2026-12-14T02:00Z')
+    expect(nextLitHour(hours, at('2026-12-14T03:30:00Z')).id).toBe('2026-12-14T12:00Z')
   })
 
   it('honours the days of the week in the lit hour’s own zone', () => {
@@ -67,6 +69,20 @@ describe('lit hours', () => {
     const late = { id: 'late', timeZone: 'UTC', start: '23:30', durationMinutes: 60, days: ['sat'] }
     const occ = currentLitHour([late], at('2026-12-13T00:15:00Z'))
     expect(occ.id).toBe('2026-12-12T23:30Z')
+  })
+
+  it('puts the Americas hour in the evening across the Americas', () => {
+    const americas = hours.find((h) => h.id === 'americas-evening')
+    const localHour = (iso, timeZone) =>
+      Number(new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', hourCycle: 'h23' }).format(at(iso)))
+    const winter = occurrences(americas, at('2026-12-13T00:00Z'), at('2026-12-14T00:00Z'))[0].start
+    const summer = occurrences(americas, at('2026-07-13T00:00Z'), at('2026-07-14T00:00Z'))[0].start
+    const local = (ms, tz) => localHour(new Date(ms).toISOString(), tz)
+    expect(local(winter, 'America/New_York')).toBe(21)
+    expect(local(summer, 'America/New_York')).toBe(22)
+    expect(local(winter, 'America/Los_Angeles')).toBe(18)
+    expect(local(winter, 'America/Mexico_City')).toBe(20)
+    expect(local(winter, 'America/Sao_Paulo')).toBe(23)
   })
 
   it('keeps local wall time through daylight saving changes', () => {
@@ -113,7 +129,7 @@ describe('lit hours', () => {
 })
 
 describe('calendar file', () => {
-  const occ = nextLitHour(hours, at('2026-12-13T00:00:00Z'))
+  const occ = nextLitHour(hours, at('2026-12-13T03:00:00Z'))
   const ics = toIcs(occ, {
     summary: 'Evening in Japan · Engawa; tea, house',
     description: 'A quiet hour.\nOpen it:',

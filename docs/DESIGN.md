@@ -132,8 +132,9 @@ A quiet room for sitting in silence, kept in step with everyone else who visits 
   | Evening in Japan | 21:00–22:00 Japan time | 12:00–13:00 | Japan |
   | Evening in western Indonesia | 21:00–22:00 WIB | 14:00–15:00 | Indonesia |
   | **World hour** | 20:00–21:00 UTC | 20:00–21:00 | International visitors: evening in the UK, Europe and Africa (London 20:00, Berlin 21:00, Lagos 21:00, Nairobi 23:00) |
+  | **Evening in the Americas** | 02:00–03:00 UTC | 02:00–03:00 | The Americas (in winter: New York 21:00, Chicago and Mexico City 20:00, Los Angeles 18:00, São Paulo 23:00; an hour later where daylight saving applies) |
 
-  The World hour is anchored to UTC rather than a city, so it is neutral and does not shift with daylight saving. The three hours do not overlap. The Americas have no evening hour yet; one can be added through a pull request (for example 02:00–03:00 UTC, which is 21:00 in New York), see §11.
+  The World hour and the Americas hour are anchored to UTC rather than a city, so they are neutral, are exact in calendar files, and do not shift with daylight saving. The Americas span several time zones, so no single city's 21:00 suits everyone; 02:00 UTC is evening from the east coast of North America to Brazil, and late afternoon on the Pacific coast. It falls on the previous evening's local date in the Americas (02:00 UTC on Monday is Sunday evening there). The four hours do not overlap.
 * Outside lit hours the room is still open, with the same breathing guide, and shows *"The tea house rests. The next lit hour begins at 19:00 your time (21:00 in Japan)."*
 * **Add to calendar:** an optional `.ics` file generated in the browser for a chosen lit hour, so visitors can remember it without Engawa sending reminders.
 
@@ -179,7 +180,7 @@ Shared Hours keep many visitors in step with no network at all. Everything is a 
 
 ### 4.3 Time Zones
 
-* Lit hours are stored with an IANA time zone (`Asia/Tokyo`, `Asia/Jakarta`, or `UTC` for the World hour) and converted with `Intl.DateTimeFormat`, so daylight-saving changes elsewhere are handled correctly.
+* Lit hours are stored with an IANA time zone (`Asia/Tokyo`, `Asia/Jakarta`, or `UTC` for the World hour and the Americas hour) and converted with `Intl.DateTimeFormat`, so daylight-saving changes elsewhere are handled correctly.
 * The page always shows times in the visitor's own time zone and names the original (*"21:00 in Japan, 19:00 your time"*).
 
 ---
@@ -293,6 +294,15 @@ engawa/
 
 ```json
 [
+  {
+    "id": "americas-evening",
+    "timeZone": "UTC",
+    "start": "02:00",
+    "durationMinutes": 60,
+    "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+    "label": { "en": "Evening in the Americas", "ja": "南北アメリカの夜", "id": "Malam di Benua Amerika" },
+    "place": { "en": "UTC", "ja": "協定世界時（UTC）", "id": "UTC" }
+  },
   {
     "id": "jp-evening",
     "timeZone": "Asia/Tokyo",
@@ -473,7 +483,7 @@ Each phase is releasable on its own and ships only when its exit criteria are me
 
 ## 11. Open Questions
 
-1. **More lit hours:** the starting schedule is decided (Japan, western Indonesia and the World hour, §3.3). Should an evening hour for the Americas (for example 02:00–03:00 UTC), central and eastern Indonesia, or a morning hour be added later?
+1. **More lit hours:** the schedule covers Japan, western Indonesia, the World hour and the Americas (§3.3). Should central and eastern Indonesia, Oceania, or a morning hour be added later?
 2. **Translation reviewers:** who can review the Japanese and Indonesian text and cards?
 3. **Support data:** who re-checks crisis resources every six months?
 4. **Commons:** which places should be the first entries, and who can vouch for them?

@@ -1,5 +1,14 @@
 [
   {
+    "id": "americas-evening",
+    "timeZone": "UTC",
+    "start": "02:00",
+    "durationMinutes": 60,
+    "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+    "label": { "en": "Evening in the Americas", "ja": "南北アメリカの夜", "id": "Malam di Benua Amerika" },
+    "place": { "en": "UTC", "ja": "協定世界時（UTC）", "id": "UTC" }
+  },
+  {
     "id": "jp-evening",
     "timeZone": "Asia/Tokyo",
     "start": "21:00",
