@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document version** | 1.3 (solo-only: no connections between visitors; Shared Hours; see [Appendix C](#appendix-c-changes-from-v12)) |
-| **Status** | Phases 1 and 2 live; Phase 3 built (see [PHASE3.md](PHASE3.md)) |
+| **Status** | Phases 1–3 live; Phase 4 built (see [PHASE4.md](PHASE4.md)) |
 | **License** | MPL-2.0 |
 | **Target hosting** | GitHub Pages (static, client-only) |
 | **Core stack** | Vue 3 (Composition API), Vue Router (hash mode), Vite, Web Audio API, IndexedDB, Service Worker (PWA) |
@@ -96,7 +96,7 @@ Visitors arrive at a calm entryway with a time-of-day greeting.
   * *"Open to a gentle conversation"*
 
   The mood stays in this tab and is saved with journal entries written in it. Choosing *"Carrying a heavy week"* brings the "Need support now?" link gently forward. Choosing *"Open to a gentle conversation"* points to the Commons, where real-world gatherings are listed.
-* **Path choice.** The **Journal**, the **Tea House** (with its next lit hour shown in the visitor's local time) and, once it exists, the **Commons**.
+* **Path choice.** The **Journal**, the **Tea House** (with its next lit hour shown in the visitor's local time) and the **Commons**.
 * **First gesture starts audio.** Browsers allow audio only after user interaction; "Step inside" is that gesture.
 * **Always visible:** a small, calm *"Need support now?"* link to the crisis resources page (§6.1).
 
@@ -154,7 +154,10 @@ A static, community-curated directory, loaded from `/data/commons.json`, of welc
 
 * **Non-commercial, public venues only.** Entries list public meeting places and organizer contact pages, never private addresses or individuals' contacts.
 * **Child safety.** Places primarily serving children (for example *kodomo shokudo*) are listed only through the organizing body's public page, without schedules showing when children are present. Reviewers check this.
+* **No personal contacts, enforced.** The validator accepts only the fields in §7.4 (no address, phone or e-mail fields) and rejects any text that looks like an e-mail address or phone number.
 * **Freshness.** Every entry has `last_verified`. Entries not re-verified within 12 months are shown as *"may be out of date"*, and after 18 months are hidden pending review.
+* **Honest about safety.** The page says Engawa does not visit or vouch for these places, and suggests meeting in public. It also offers general ways to find company (libraries, the local town office, community gardens) so it is useful even where no place is listed yet.
+* **Starts empty.** Entries are added only when someone who knows the place suggests it (CONTRIBUTING.md has an issue form and a pull-request checklist). Engawa does not invent or scrape listings.
 * **Contribution:** pull request with a template and review checklist (§9.2).
 
 ### 3.6 Procedural Soundscape
@@ -388,16 +391,22 @@ Validation: unique ids, a valid IANA time zone, `HH:MM` start, duration 15–120
     "id": "jp-tokyo-example-garden",
     "name": { "en": "Example Community Garden", "ja": "例のコミュニティガーデン" },
     "kind": "garden",
-    "city": "Tokyo",
+    "city": { "en": "Tokyo", "ja": "東京" },
     "country": "JP",
     "url": "https://example.org/",
     "description": { "en": "Open volunteer mornings; newcomers welcome." },
+    "languages": ["ja"],
+    "schedule": { "en": "First Sunday of the month, morning" },
     "non_commercial": true,
     "serves_children": false,
     "last_verified": "2026-12-01"
   }
 ]
 ```
+
+`kind` is one of `garden`, `diner`, `volunteer`, `tea`, `library`, `community-center`, `walk`, `other`. Text fields need English and may add Japanese and Indonesian. `languages` and `schedule` are optional; `schedule` is not allowed when `serves_children` is true.
+
+Validation: only the fields above; unique ids; known `kind`; ISO country; https `url`; `name.en`, `city.en` and `description.en` (at most 300 characters); `non_commercial` must be `true`; `serves_children` must be set; no e-mail addresses or phone numbers in any text; `last_verified` a real date, not in the future (warns after 12 months, and after 18 months the app hides the entry).
 
 ### 7.5 Crisis Resources (`/data/support.json`)
 
@@ -478,6 +487,9 @@ Prompts and greetings are universal and non-religious. Prompts must be gentle, o
 
 ### 9.2 Pull Request Templates & Review Checklists
 
+The checklists below are in `.github/PULL_REQUEST_TEMPLATE.md`; issue forms for suggesting a place, translations and helplines are in `.github/ISSUE_TEMPLATE/`; `CONTRIBUTING.md` and `docs/TRANSLATING.md` explain each kind of contribution.
+
+
 * **Prompts / translations:** all three languages present or explicitly marked pending; reviewed by a fluent speaker.
 * **Shared Hours:** a time that suits the region's evening; labels in all three languages.
 * **Commons:** public, non-commercial venue; organizer's public page as source; no private addresses or individuals' contacts; child-serving venues follow §3.5; `last_verified` set.
@@ -485,7 +497,7 @@ Prompts and greetings are universal and non-religious. Prompts must be gentle, o
 
 ### 9.3 Automated Validation
 
-`scripts/validate-data.js` runs in CI: JSON schema checks, required languages, URL format, digits-only dial numbers, and freshness (support entries older than 6 months fail the build; commons entries older than 12 months warn). It also checks `hours.json` (§7.2). Tests check that every UI string, card, helpline name and lit-hour label is covered by the font subset.
+`scripts/validate-data.js` runs in CI: JSON schema checks, required languages, URL format, digits-only dial numbers, and freshness (support entries older than 6 months fail the build; commons entries older than 12 months warn). It also checks `hours.json` (§7.2) and the commons rules (§7.4). Tests check that every UI string, card, helpline name, lit-hour label and place name is covered by the font subset.
 
 ---
 
@@ -508,7 +520,8 @@ Each phase is releasable on its own and ships only when its exit criteria are me
 * Details in [PHASE3.md](PHASE3.md); design in §5.3.
 * Optional AES-GCM encryption of journal entries with a key derived from a passphrase (PBKDF2 via WebCrypto); clear warning that a lost passphrase cannot be recovered; export of encrypted and decrypted forms.
 
-### Phase 4 — Commons & Localization
+### Phase 4 — Commons & Localization ✅ (built)
+* Details in [PHASE4.md](PHASE4.md).
 * Commons directory with freshness handling and child-safety rules; first entries contributed by people who know the places.
 * Contribution templates, review checklists, translator guide.
 
@@ -522,7 +535,7 @@ Each phase is releasable on its own and ships only when its exit criteria are me
 1. **More lit hours:** the schedule covers Japan, western Indonesia, the World hour and the Americas (§3.3). Should central and eastern Indonesia, Oceania, or a morning hour be added later?
 2. **Translation reviewers:** who can review the Japanese and Indonesian text and cards?
 3. **Support data:** who re-checks crisis resources every six months?
-4. **Commons:** which places should be the first entries, and who can vouch for them?
+4. **Commons:** the directory is built and empty. Which places should be the first entries, and who can vouch for them?
 5. **Wording review:** who with mental-health experience could read the support and Shared Hours wording before Engawa is shared widely (§6.5)?
 
 ---

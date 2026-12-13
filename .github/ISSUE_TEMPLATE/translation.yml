@@ -1,0 +1,39 @@
+name: Translation review or correction
+description: Improve the Japanese, Indonesian or English text
+title: "Translation: "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you. The voice Engawa aims for is described in docs/TRANSLATING.md.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Japanese
+        - Indonesian
+        - English
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where does the text appear?
+      description: The page, and the current wording (a screenshot is fine).
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested wording, and why
+    validations:
+      required: true
+  - type: dropdown
+    id: fluency
+    attributes:
+      label: Your fluency in this language
+      options:
+        - Native or near-native
+        - Fluent
+        - Learning

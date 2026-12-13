@@ -82,6 +82,11 @@ function enter(path) {
           <p class="small when" v-else-if="litNext">{{ t('threshold.teahouseNext', { when: when(litNext.start) }) }}</p>
           <button type="button" :class="{ primary: litNow }" @click="enter('/teahouse')">{{ t('threshold.enterTeahouse') }}</button>
         </div>
+        <div class="path panel open">
+          <h3>{{ t('threshold.commons') }}</h3>
+          <p class="muted small">{{ t('threshold.commonsHint') }}</p>
+          <RouterLink to="/commons" class="button">{{ t('threshold.enterCommons') }}</RouterLink>
+        </div>
       </div>
     </section>
 

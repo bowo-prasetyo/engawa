@@ -1,0 +1,72 @@
+name: Suggest a place for the Commons
+description: A public, non-commercial place where newcomers are welcome
+title: "Commons: "
+labels: ["commons"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Engawa lists only **public, non-commercial** places with a **public page run by the organizer**.
+        This issue is public: please do **not** include private addresses, phone numbers, e-mail addresses or names of individuals.
+  - type: input
+    id: name
+    attributes:
+      label: Name of the place or group
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: The organizer's public page (https)
+      description: Every detail in the listing will be checked against this page.
+    validations:
+      required: true
+  - type: input
+    id: city
+    attributes:
+      label: City or town, and country
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of place
+      options:
+        - Community garden
+        - Community meal
+        - Volunteering
+        - Tea gathering
+        - Library
+        - Community centre
+        - Walking group
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: A short description (what happens there, who is welcome)
+      description: At most a few sentences. English, Japanese or Indonesian.
+    validations:
+      required: true
+  - type: dropdown
+    id: children
+    attributes:
+      label: Does the place mainly serve children?
+      description: If yes, Engawa lists it only through the organizer's page and never shows a schedule.
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Please confirm
+      options:
+        - label: The place is public and non-commercial, and newcomers are welcome.
+          required: true
+        - label: I know the place and checked its page recently.
+          required: true
+        - label: I have not included any private address or personal contact details.
+          required: true
