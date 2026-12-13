@@ -127,7 +127,7 @@ const dateText = (iso) => new Intl.DateTimeFormat(locale.value, { dateStyle: 'lo
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.75rem 0; }
 dt { color: var(--text-muted); }
 dd { margin: 0; }
-.note { border-left: 2px solid var(--accent); padding-left: 0.75rem; }
+.note { border-left: 2px solid var(--garden); padding-left: 0.75rem; }
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; justify-content: space-between; margin: 0.75rem 0 0; }
 .find { padding-left: 1.2rem; display: grid; gap: 0.5rem; }
 .not-crisis { border-top: 1px solid var(--line); padding-top: 1.5rem; }

@@ -1,4 +1,4 @@
-/* Engawa theme: washi by day, sumi by night (design §8). */
+/* Engawa theme: washi by day, sumi by night, lit by the lantern (design §8, docs/BRAND.md). */
 
 /* Self-hosted subset of Shippori Mincho (SIL OFL 1.1, see assets/fonts/OFL.txt).
    Contains only the characters of Engawa's UI strings and wisdom cards;
@@ -17,23 +17,33 @@
 }
 
 :root {
-  --washi: #f7f4eb;
-  --washi-deep: #ece6d6;
-  --sumi: #1a1b1e;
+  /* Brand palette (docs/BRAND.md). Named for what they recall: paper, ink,
+     the lantern, soga-dyed batik and the garden's moss. */
+  --washi: #f7f4eb; /* 和紙 paper: day ground */
+  --kinari: #ece6d6; /* 生成 unbleached cloth: day surfaces, night text */
+  --sumi: #1a1b1e; /* 墨 ink: night ground */
   --sumi-soft: #24262a;
-  --amber: #e09f5a;
+  --sumi-raised: #2d3035;
+  --andon: #e09f5a; /* 行灯 lantern amber: night accent, the lit mark */
+  --andon-rgb: 224 159 90;
+  --soga: #8c5320; /* soga batik brown: amber deepened for AA on every day surface */
+  --koke: #56683a; /* 苔 moss: the garden, by day */
+  --koke-night: #a3b585; /* moss, by night */
+  --bengara: #8a3324; /* 弁柄 red ochre: warnings, by day */
 
   /* Day (default) */
   --bg: var(--washi);
   --surface: #fbf9f3;
-  --surface-strong: var(--washi-deep);
+  --surface-strong: var(--kinari);
   --text: #2b2a27;
   --text-muted: #5f5b52;
   --line: #d8d0bd;
-  --accent: #9a5a1c; /* amber darkened for AA contrast on washi */
-  --accent-soft: rgba(224, 159, 90, 0.18);
-  --focus: #9a5a1c;
-  --danger: #8a3324;
+  --accent: var(--soga);
+  --accent-soft: rgb(var(--andon-rgb) / 0.18);
+  --garden: var(--koke);
+  --lantern: var(--andon);
+  --focus: var(--soga);
+  --danger: var(--bengara);
 
   --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', Georgia, serif;
   --font-sans: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans', sans-serif;
@@ -45,19 +55,21 @@
   --measure: 38rem;
 
   color-scheme: light;
+  accent-color: var(--accent); /* checkboxes, radios and sliders wear the brand, not browser blue */
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='day']) {
     --bg: var(--sumi);
     --surface: var(--sumi-soft);
-    --surface-strong: #2d3035;
-    --text: #ece6d6;
+    --surface-strong: var(--sumi-raised);
+    --text: var(--kinari);
     --text-muted: #b5ad9c;
     --line: #3b3e44;
-    --accent: var(--amber);
-    --accent-soft: rgba(224, 159, 90, 0.14);
-    --focus: var(--amber);
+    --accent: var(--andon);
+    --accent-soft: rgb(var(--andon-rgb) / 0.14);
+    --garden: var(--koke-night);
+    --focus: var(--andon);
     --danger: #e59a8a;
     color-scheme: dark;
   }
@@ -66,13 +78,14 @@
 :root[data-theme='night'] {
   --bg: var(--sumi);
   --surface: var(--sumi-soft);
-  --surface-strong: #2d3035;
-  --text: #ece6d6;
+  --surface-strong: var(--sumi-raised);
+  --text: var(--kinari);
   --text-muted: #b5ad9c;
   --line: #3b3e44;
-  --accent: var(--amber);
-  --accent-soft: rgba(224, 159, 90, 0.14);
-  --focus: var(--amber);
+  --accent: var(--andon);
+  --accent-soft: rgb(var(--andon-rgb) / 0.14);
+  --garden: var(--koke-night);
+  --focus: var(--andon);
   --danger: #e59a8a;
   color-scheme: dark;
 }
@@ -115,6 +128,10 @@ h2 { font-size: 1.35rem; }
 h3 { font-size: 1.1rem; }
 
 p { margin: 0 0 1em; }
+
+::selection {
+  background: rgb(var(--andon-rgb) / 0.32);
+}
 
 a {
   color: var(--accent);

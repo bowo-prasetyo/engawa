@@ -280,7 +280,7 @@ engawa/
 ├── vite.config.js                # relative base, CSP, PWA plugin
 ├── package.json
 ├── public/
-│   ├── icon.svg, icon-*.png
+│   ├── icon.svg, favicon.ico, icon-*.png, apple-touch-icon.png  # from `npm run brand`
 │   └── data/
 │       ├── prompts.json          # wisdom cards (en, ja, id)
 │       ├── hours.json            # Shared Hours schedule (Phase 2)
@@ -461,7 +461,8 @@ With a passphrase lock (§5.3), entries are stored sealed, and the lock record l
 
 ### 8.1 Visual
 
-* **Palette:** warm *washi* off-white (`#F7F4EB`) for day; deep *sumi* charcoal (`#1A1B1E`) with lantern amber (`#E09F5A`) for night. Follows `prefers-color-scheme` with a manual toggle. Amber is for accents and large text; body text uses colors that meet WCAG AA contrast on both backgrounds.
+* **Palette:** warm *washi* off-white (`#F7F4EB`) for day; deep *sumi* charcoal (`#1A1B1E`) with lantern amber (*andon*, `#E09F5A`) for night. By day the accent is *soga* brown (`#8C5320`), amber deepened for AA contrast; *koke* moss marks the garden (the Commons). Follows `prefers-color-scheme` with a manual toggle. All text pairs meet WCAG AA on both backgrounds.
+* **Identity:** the mark is an eave, a lit lantern and the veranda floor, with *ma* between them. Logo, palette, favicon and icons are specified in [BRAND.md](BRAND.md).
 * **Motion:** slow cubic-bezier transitions (800–1500 ms) evoking lantern light and breathing; no pop-ups or red badges.
 
 ### 8.2 Typography

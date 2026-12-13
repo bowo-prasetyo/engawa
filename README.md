@@ -1,5 +1,7 @@
 # Engawa (縁側)
 
+<img src="docs/brand/lockup.svg" alt="Engawa 縁側" width="297" height="64" />
+
 A calm sanctuary for unhurried presence: a private journal with daily wisdom cards, a procedural soundscape, and a tea house where everyone who visits at the same hour breathes in the same rhythm, kept in step by the clock rather than by any connection. It runs entirely in the browser, stores everything on your device, and never connects visitors to each other.
 
 Engawa is not a crisis or counseling service.
@@ -16,7 +18,7 @@ npm run dev      # local server with hot reload
 npm run check    # data validation, tests and production build
 ```
 
-`npm run fonts` rebuilds the self-hosted font subset after you change UI strings or prompts (needs Python with `fonttools` and `brotli`).
+`npm run fonts` rebuilds the self-hosted font subset after you change UI strings or prompts (needs Python with `fonttools` and `brotli`). `npm run brand` rebuilds the logo, favicon and app icons (also needs `cairosvg`).
 
 ## Contributing
 
@@ -25,6 +27,7 @@ Most contributions are plain JSON files: wisdom cards, translations, lit hours, 
 ## Documents
 
 - Design document: [docs/DESIGN.md](docs/DESIGN.md)
+- Brand identity (logo, palette, icons): [docs/BRAND.md](docs/BRAND.md)
 - Phase 1 implementation notes: [docs/PHASE1.md](docs/PHASE1.md)
 - Phase 2 implementation notes: [docs/PHASE2.md](docs/PHASE2.md)
 - Phase 3 implementation notes: [docs/PHASE3.md](docs/PHASE3.md)

@@ -93,7 +93,7 @@ function toggle() {
   background: var(--line);
 }
 .playing .dot {
-  background: var(--amber);
+  background: var(--lantern);
   animation: breathe 4s var(--ease) infinite;
 }
 </style>
