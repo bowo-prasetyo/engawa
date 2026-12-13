@@ -2,6 +2,12 @@
 
 This checklist complements automated checks. It does not replace review by fluent speakers.
 
+## Recorded review status
+
+- **2026-12-13:** The project maintainer reviewed both Japanese (`ja`) and Indonesian (`id`) translations.
+- This is a maintainer review record, not an assertion of independent native-speaker certification. Keep the locale-specific fluent-review checks below open until that separate review is completed and recorded.
+- Review of future edits must be recorded separately; this status does not automatically cover later changes.
+
 ## Automated gates
 
 - [ ] `npm run validate:data` passes.
