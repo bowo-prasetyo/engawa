@@ -125,7 +125,15 @@ A quiet room for sitting in silence, kept in step with everyone else who visits 
 * **Soundscape** (§3.6) continues underneath.
 
 **Lit hours**
-* Defined in `/data/hours.json` (§7.2), each in its own time zone, and shown in the visitor's local time. Starting schedule (open question, §11): **21:00–22:00 Japan time** and **21:00–22:00 western Indonesia time** every day.
+* Defined in `/data/hours.json` (§7.2), each in its own time zone, and shown in the visitor's local time. Starting schedule, every day:
+
+  | Lit hour | Time | In UTC | For |
+  |---|---|---|---|
+  | Evening in Japan | 21:00–22:00 Japan time | 12:00–13:00 | Japan |
+  | Evening in western Indonesia | 21:00–22:00 WIB | 14:00–15:00 | Indonesia |
+  | **World hour** | 20:00–21:00 UTC | 20:00–21:00 | International visitors: evening in the UK, Europe and Africa (London 20:00, Berlin 21:00, Lagos 21:00, Nairobi 23:00) |
+
+  The World hour is anchored to UTC rather than a city, so it is neutral and does not shift with daylight saving. The three hours do not overlap. The Americas have no evening hour yet; one can be added through a pull request (for example 02:00–03:00 UTC, which is 21:00 in New York), see §11.
 * Outside lit hours the room is still open, with the same breathing guide, and shows *"The tea house rests. The next lit hour begins at 19:00 your time (21:00 in Japan)."*
 * **Add to calendar:** an optional `.ics` file generated in the browser for a chosen lit hour, so visitors can remember it without Engawa sending reminders.
 
@@ -171,7 +179,7 @@ Shared Hours keep many visitors in step with no network at all. Everything is a 
 
 ### 4.3 Time Zones
 
-* Lit hours are stored with an IANA time zone (`Asia/Tokyo`, `Asia/Jakarta`) and converted with `Intl.DateTimeFormat`, so daylight-saving changes elsewhere are handled correctly.
+* Lit hours are stored with an IANA time zone (`Asia/Tokyo`, `Asia/Jakarta`, or `UTC` for the World hour) and converted with `Intl.DateTimeFormat`, so daylight-saving changes elsewhere are handled correctly.
 * The page always shows times in the visitor's own time zone and names the original (*"21:00 in Japan, 19:00 your time"*).
 
 ---
@@ -300,11 +308,19 @@ engawa/
     "durationMinutes": 60,
     "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     "label": { "en": "Evening in western Indonesia", "ja": "インドネシア西部の夜", "id": "Malam di Indonesia bagian barat" }
+  },
+  {
+    "id": "world",
+    "timeZone": "UTC",
+    "start": "20:00",
+    "durationMinutes": 60,
+    "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+    "label": { "en": "World hour", "ja": "世界の時間", "id": "Jam dunia" }
   }
 ]
 ```
 
-Validation: unique ids, a valid IANA time zone, `HH:MM` start, duration 15–120 minutes, at least one day, labels in all three languages.
+Validation: unique ids, a valid IANA time zone, `HH:MM` start, duration 15–120 minutes, at least one day, labels in all three languages, and no two lit hours overlapping (checked across time zones by converting to UTC).
 
 ### 7.3 Wisdom Prompts (`/data/prompts.json`)
 
@@ -451,7 +467,7 @@ Each phase is releasable on its own and ships only when its exit criteria are me
 
 ## 11. Open Questions
 
-1. **Lit hours:** are 21:00–22:00 Japan time and 21:00–22:00 western Indonesia time the right starting schedule? Add others (central and eastern Indonesia, mornings)?
+1. **More lit hours:** the starting schedule is decided (Japan, western Indonesia and the World hour, §3.3). Should an evening hour for the Americas (for example 02:00–03:00 UTC), central and eastern Indonesia, or a morning hour be added later?
 2. **Translation reviewers:** who can review the Japanese and Indonesian text and cards?
 3. **Support data:** who re-checks crisis resources every six months?
 4. **Commons:** which places should be the first entries, and who can vouch for them?
@@ -506,7 +522,7 @@ Each phase is releasable on its own and ships only when its exit criteria are me
 |---|---|---|
 | Scope | Connected Tea House (Phase 2) and Circle Veranda (Phase 3) | **No connections between visitors.** Both moved to Appendix D as deferred designs |
 | Principles | "Trust comes from real communities" | "No connections between visitors" and "Honest presence" (§1.2) |
-| Tea House | Gesture-only rooms over WebRTC | **Shared Hours:** clock-synchronized breathing guide, bell and card of the evening; no network (§3.3, §4) |
+| Tea House | Gesture-only rooms over WebRTC | **Shared Hours:** clock-synchronized breathing guide, bell and card of the evening; no network. Lit hours: 21:00 Japan, 21:00 western Indonesia and a 20:00 UTC World hour for international visitors (§3.3, §4) |
 | Architecture | WebRTC, Trystero, Nostr relays, optional TURN | Static files only; CSP `connect-src 'self'` (§2, §6.3) |
 | Privacy model | Peers and relays could see IP addresses | Only GitHub Pages access logs; no other parties (§5) |
 | Safety | Tea House and circle safeguards, text shield, keeper tools | Safety through having no visitor connections; gentle content rules (§6) |
