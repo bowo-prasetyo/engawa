@@ -1,0 +1,17 @@
+[
+  {
+    "name": "commons",
+    "color": "56683a",
+    "description": "A place for the Neighborhood Commons: suggestions, corrections and re-checks"
+  },
+  {
+    "name": "translation",
+    "color": "e09f5a",
+    "description": "Japanese, Indonesian or a new language: wording, review and fixes"
+  },
+  {
+    "name": "support",
+    "color": "8a3324",
+    "description": "Crisis and support resources (helplines): corrections, additions and re-checks"
+  }
+]

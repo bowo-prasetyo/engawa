@@ -1,0 +1,43 @@
+name: Helpline reminder
+
+# Helplines must be re-checked every six months, or validate-data fails and
+# CI blocks every deploy (CONTRIBUTING.md, "Helplines"). Every Monday this
+# opens an issue, labelled `support`, once any verified helpline is within
+# 30 days of its deadline. It opens only one issue at a time.
+#
+# GitHub turns scheduled workflows off after 60 days without activity in a
+# public repository; re-enable it from the Actions tab if that happens.
+
+on:
+  schedule:
+    - cron: '17 2 * * 1' # Mondays 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: check
+        run: node scripts/helpline-reminder.js --body-file "$RUNNER_TEMP/helpline-issue.md"
+      - name: Open a reminder issue unless one is already open
+        if: steps.check.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          title='Re-check helplines'
+          open=$(gh api "repos/$REPO/issues?state=open&labels=support&per_page=100" \
+            --jq "[.[] | select(.pull_request == null and .title == \"$title\")] | length")
+          if [ "$open" -gt 0 ]; then
+            echo "A \"$title\" issue is already open."
+          else
+            gh api "repos/$REPO/issues" -f title="$title" -f "labels[]=support" -F body=@"$RUNNER_TEMP/helpline-issue.md" --jq .html_url
+          fi

@@ -305,10 +305,11 @@ engawa/
 ├── scripts/
 │   ├── validate-data.js          # schema + freshness checks for /data
 │   ├── locale-pages.js           # ./ja/, ./id/ pages, hreflang, sitemap (§7.7)
+│   ├── helpline-reminder.js      # which helplines are due for a re-check (§9.3)
 │   └── subset-fonts.py           # rebuild the font subset
 ├── tests/
 ├── docs/DESIGN.md, docs/PHASE1.md
-└── .github/workflows/            # validate.yml, deploy.yml
+└── .github/                      # workflows (validate, deploy, helpline-reminder), issue forms, labels.json
 ```
 
 ### 7.2 Shared Hours Schedule (`/data/hours.json`)
@@ -518,6 +519,10 @@ The checklists below are in `.github/PULL_REQUEST_TEMPLATE.md`; issue forms for 
 
 `scripts/validate-data.js` runs in CI: JSON schema checks, required languages, URL format, digits-only dial numbers, and freshness (support entries older than 6 months fail the build; commons entries older than 12 months warn). It also checks `hours.json` (§7.2) and the commons rules (§7.4). Tests check that every UI string, card, helpline name, lit-hour label and place name is covered by the font subset.
 
+Because a stale helpline blocks every deploy, a weekly workflow (`.github/workflows/helpline-reminder.yml`, using `scripts/helpline-reminder.js`) opens a "Re-check helplines" issue, labelled `support`, as soon as any verified helpline is within 30 days of its six-month deadline. The issue lists each helpline with its deadline and official source; only one is open at a time. GitHub turns scheduled workflows off after 60 days without repository activity, so the maintainer also keeps a personal reminder.
+
+The issue forms label new issues `commons`, `translation` or `support`. The labels are defined in `.github/labels.json`, in the brand palette (Koke, Andon, Bengara), and a test checks that every label a form uses is defined there.
+
 ---
 
 ## 10. Implementation Roadmap
@@ -553,7 +558,7 @@ Each phase is releasable on its own and ships only when its exit criteria are me
 
 1. **More lit hours:** the schedule covers Japan, western Indonesia, the World hour and the Americas (§3.3). Should central and eastern Indonesia, Oceania, or a morning hour be added later?
 2. **Translation reviewers:** resolved. The maintainer, who is fluent in Japanese and Indonesian, reviewed both translations on 2026-12-13 (see [TRANSLATING.md](TRANSLATING.md)). A second, independent reviewer is still welcome, and future changes to the text need review in context.
-3. **Support data:** who re-checks crisis resources every six months?
+3. **Support data:** who re-checks crisis resources every six months? The maintainer for now; a weekly workflow opens a `support` issue 30 days before each deadline (§9.3).
 4. **Commons:** the directory is built and empty. Which places should be the first entries, and who can vouch for them?
 5. **Wording review:** who with mental-health experience could read the support and Shared Hours wording before Engawa is shared widely (§6.5)?
 6. **Search for each view:** only the threshold of each language is indexed (§7.7). Should the tea house, commons and other views become separate, prerendered pages? That means history-mode routing with a `404.html` fallback on GitHub Pages, and care for existing `#/` bookmarks and the offline cache.

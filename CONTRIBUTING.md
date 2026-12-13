@@ -17,7 +17,7 @@ Engawa is not a crisis service. If you are struggling, please use the "Need supp
 | [Correct or add a helpline](#helplines) | `public/data/support.json` | DESIGN.md §6.1, §7.5 |
 | Fix a bug or improve the code | `src/` | [docs/DESIGN.md](docs/DESIGN.md) and the phase notes |
 
-If you are not comfortable with pull requests, open an issue with the matching form instead and the maintainer will make the change.
+If you are not comfortable with pull requests, open an issue with the matching form instead and the maintainer will make the change. The forms label issues `commons`, `translation` or `support`, so you can also browse open work by label.
 
 ## Suggest a place
 
@@ -77,6 +77,8 @@ Helplines are shown to people who may be in crisis, so they have the strictest r
 * every number and hour must be checked against the organization's **official** page, given as `source` (https);
 * `dial` holds the exact digits a phone should call;
 * `last_verified` is the date of that check, and entries older than six months fail the build until re-checked.
+
+About a month before a helpline's six-month deadline, a weekly workflow opens a **Re-check helplines** issue labelled `support`, listing each helpline, its deadline and its official source. Re-checking one and updating `last_verified` is a very welcome contribution; please say in the issue which one you are taking.
 
 A maintainer verifies every change against the source before merging, and a second person also checks it whenever one is available.
 
