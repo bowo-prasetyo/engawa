@@ -130,6 +130,7 @@ export default {
       library: '図書館',
       'community-center': '地域の集会所',
       walk: '散歩の会',
+      faith: '信仰の場',
       other: 'その他',
     },
     visit: '主催者のページを見る',

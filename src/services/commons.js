@@ -3,7 +3,7 @@
 // points to organizers' public pages; it never hosts conversation itself.
 import { dataUrl } from '../i18n/pages.js'
 
-export const KINDS = ['garden', 'diner', 'volunteer', 'tea', 'library', 'community-center', 'walk', 'other']
+export const KINDS = ['garden', 'diner', 'volunteer', 'tea', 'library', 'community-center', 'walk', 'faith', 'other']
 
 /** Entries not re-checked for this long are marked "may be out of date"… */
 export const STALE_AFTER_MONTHS = 12

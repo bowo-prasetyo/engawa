@@ -1,1 +1,34 @@
-[]
+[
+  {
+    "id": "jp-tokyo-tokyo-camii",
+    "name": {
+      "en": "Tokyo Camii",
+      "ja": "東京ジャーミイ",
+      "id": "Masjid Tokyo"
+    },
+    "kind": "faith",
+    "city": {
+      "en": "Tokyo",
+      "ja": "東京",
+      "id": "Tokyo"
+    },
+    "country": "JP",
+    "url": "https://tokyocamii.org/ja/",
+    "description": {
+      "en": "Japanese-guided tours for first-time visitors, including a look at the prayers; no booking needed, newcomers welcome.",
+      "ja": "初めての方向けの日本語ガイドツアー。礼拝の様子も見学できます。予約不要、初めての方も歓迎です。",
+      "id": "Tur berpemandu dalam bahasa Jepang untuk pengunjung pertama kali, termasuk melihat suasana salat; tanpa reservasi, pendatang baru silakan hadir."
+    },
+    "languages": [
+      "ja"
+    ],
+    "schedule": {
+      "en": "Saturdays, Sundays and public holidays from 14:30 (about 45–60 minutes)",
+      "ja": "毎週土曜・日曜・祝日 14:30〜（45〜60分程度）",
+      "id": "Setiap Sabtu, Minggu, dan hari libur nasional mulai pukul 14.30 (sekitar 45–60 menit)"
+    },
+    "non_commercial": true,
+    "serves_children": false,
+    "last_verified": "2026-12-13"
+  }
+]

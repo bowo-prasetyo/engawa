@@ -18,6 +18,8 @@ This note records how Phase 4 of [DESIGN.md](DESIGN.md) is built.
 ## Decisions
 
 ### The directory starts empty
+*Update 2026-12-13: the first entry, Tokyo Camii's guided tour for first-time visitors, has been added by the maintainer, together with the `faith` kind and its rule (DESIGN §3.5).*
+
 The design says the first entries should come from people who know the places. Listing places nobody has vouched for, or copying them from elsewhere, would break the reason the Commons exists. So the page ships with an honest empty state ("Engawa only lists places that someone who knows them has suggested and checked"), general ways to find company nearby (libraries, the local town office, community gardens and walking groups), and a link to how to suggest a place.
 
 ### Safety rules are enforced by the validator, not only by review

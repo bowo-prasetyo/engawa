@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { countriesIn, freshness, monthsSince, placesFor } from '../src/services/commons.js'
+import { KINDS, countriesIn, freshness, monthsSince, placesFor } from '../src/services/commons.js'
+import en from '../src/i18n/en.js'
+import ja from '../src/i18n/ja.js'
+import id from '../src/i18n/id.js'
 import { validateCommons } from '../scripts/validate-data.js'
 
 // Fictional places for tests only; real entries come from people who know them.
@@ -106,5 +109,12 @@ describe('commons.json validation', () => {
     expect(errors).toEqual([])
     expect(warnings.join('\n')).toMatch(/\(s\).*may be out of date/)
     expect(warnings.join('\n')).toMatch(/\(x\).*hidden in the app/)
+  })
+
+  it('names every kind of place in every language, faith communities included', () => {
+    expect(KINDS).toContain('faith')
+    for (const [locale, dict] of Object.entries({ en, ja, id })) {
+      for (const kind of KINDS) expect(dict.commons.kinds[kind], `${locale}: ${kind}`).toBeTruthy()
+    }
   })
 })
