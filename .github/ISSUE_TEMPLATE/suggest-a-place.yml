@@ -39,6 +39,7 @@ body:
         - Library
         - Community centre
         - Walking group
+        - Faith community (an open house or tour for newcomers)
         - Other
     validations:
       required: true

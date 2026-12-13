@@ -153,11 +153,12 @@ For visitors who want conversation and company, Engawa points to **real communit
 A static, community-curated directory, loaded from `/data/commons.json`, of welcoming real-world places: community diners, volunteer cleanups, quiet public gardens, tea gatherings. This is where Engawa sends people who want conversation and company: to real communities, rather than hosting conversation itself (§3.4).
 
 * **Non-commercial, public venues only.** Entries list public meeting places and organizer contact pages, never private addresses or individuals' contacts.
+* **Faith communities, by their open door.** Places of worship of any religion may be listed (kind `faith`) through an event open to newcomers of any background, such as an open house or a guided tour. Worship services, religious classes and anything that asks visitors to join or convert are not listed. Engawa's own content stays universal and non-religious (§1.1); the Commons only points to what a community already offers everyone.
 * **Child safety.** Places primarily serving children (for example *kodomo shokudo*) are listed only through the organizing body's public page, without schedules showing when children are present. Reviewers check this.
 * **No personal contacts, enforced.** The validator accepts only the fields in §7.4 (no address, phone or e-mail fields) and rejects any text that looks like an e-mail address or phone number.
 * **Freshness.** Every entry has `last_verified`. Entries not re-verified within 12 months are shown as *"may be out of date"*, and after 18 months are hidden pending review.
 * **Honest about safety.** The page says Engawa does not visit or vouch for these places, and suggests meeting in public. It also offers general ways to find company (libraries, the local town office, community gardens) so it is useful even where no place is listed yet.
-* **Starts empty.** Entries are added only when someone who knows the place suggests it (CONTRIBUTING.md has an issue form and a pull-request checklist). Engawa does not invent or scrape listings.
+* **Started empty.** The first entry (Tokyo Camii's guided tour) was added on 2026-12-13. Entries are added only when someone who knows the place suggests it (CONTRIBUTING.md has an issue form and a pull-request checklist). Engawa does not invent or scrape listings.
 * **Contribution:** pull request with a template and review checklist (§9.2).
 
 ### 3.6 Procedural Soundscape
@@ -406,7 +407,7 @@ Validation: unique ids, a valid IANA time zone, `HH:MM` start, duration 15–120
 ]
 ```
 
-`kind` is one of `garden`, `diner`, `volunteer`, `tea`, `library`, `community-center`, `walk`, `other`. Text fields need English and may add Japanese and Indonesian. `languages` and `schedule` are optional; `schedule` is not allowed when `serves_children` is true.
+`kind` is one of `garden`, `diner`, `volunteer`, `tea`, `library`, `community-center`, `walk`, `faith`, `other`. Text fields need English and may add Japanese and Indonesian. `languages` and `schedule` are optional; `schedule` is not allowed when `serves_children` is true.
 
 Validation: only the fields above; unique ids; known `kind`; ISO country; https `url`; `name.en`, `city.en` and `description.en` (at most 300 characters); `non_commercial` must be `true`; `serves_children` must be set; no e-mail addresses or phone numbers in any text; `last_verified` a real date, not in the future (warns after 12 months, and after 18 months the app hides the entry).
 
@@ -559,7 +560,7 @@ Each phase is releasable on its own and ships only when its exit criteria are me
 1. **More lit hours:** the schedule covers Japan, western Indonesia, the World hour and the Americas (§3.3). Should central and eastern Indonesia, Oceania, or a morning hour be added later?
 2. **Translation reviewers:** resolved. The maintainer, who is fluent in Japanese and Indonesian, reviewed both translations on 2026-12-13 (see [TRANSLATING.md](TRANSLATING.md)). A second, independent reviewer is still welcome, and future changes to the text need review in context.
 3. **Support data:** who re-checks crisis resources every six months? The maintainer for now; a weekly workflow opens a `support` issue 30 days before each deadline (§9.3).
-4. **Commons:** the directory is built and empty. Which places should be the first entries, and who can vouch for them?
+4. **Commons:** the first entry, Tokyo Camii's guided tour, was added on 2026-12-13 and checked by the maintainer. Which places should follow, especially in Indonesia, and who can vouch for them?
 5. **Wording review:** who with mental-health experience could read the support and Shared Hours wording before Engawa is shared widely (§6.5)?
 6. **Search for each view:** only the threshold of each language is indexed (§7.7). Should the tea house, commons and other views become separate, prerendered pages? That means history-mode routing with a `404.html` fallback on GitHub Pages, and care for existing `#/` bookmarks and the offline cache.
 

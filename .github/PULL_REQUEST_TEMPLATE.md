@@ -12,6 +12,7 @@ Tick the sections that apply and delete the rest.
 - [ ] `url` is the organizer's own public https page, and every detail was checked against it
 - [ ] No private address, phone number, e-mail address or individual's name anywhere
 - [ ] If the place mainly serves children: `"serves_children": true` and no `schedule`
+- [ ] If it is a faith community: the listing is an open house or tour for newcomers, not a service, class or invitation to join
 - [ ] `last_verified` is the date I checked the page
 
 ### Wisdom cards (`public/data/prompts.json`)

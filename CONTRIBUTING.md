@@ -30,6 +30,8 @@ The Commons lists welcoming real-world places for people who would like company:
 * newcomers are genuinely welcome; and
 * you know the place, and have checked its page recently.
 
+**Faith communities** (mosques, churches, temples, shrines and others, of any religion) can be listed when they hold an event open to newcomers of any background, such as an open house or a guided tour for first-time visitors. List that event, not worship services, religious classes, or anything that asks visitors to join or convert, and describe it plainly, in the organizer's own terms. Use `"kind": "faith"`.
+
 **Never include** a private address, a phone number, an e-mail address, or the name of an individual. Link to the organizer's page instead.
 
 **Places that mainly serve children** (for example *kodomo shokudo*) set `"serves_children": true` and must not show a schedule, so the listing never says when children will be there.
@@ -53,7 +55,7 @@ An entry looks like this (all text fields need at least English; add Japanese an
 }
 ```
 
-* `kind` is one of `garden`, `diner`, `volunteer`, `tea`, `library`, `community-center`, `walk`, `other`.
+* `kind` is one of `garden`, `diner`, `volunteer`, `tea`, `library`, `community-center`, `walk`, `faith`, `other`.
 * `languages` and `schedule` are optional. `description` is at most 300 characters.
 * `last_verified` is the date you checked the organizer's page.
 * Listings not re-checked for 12 months are shown as "may be out of date"; after 18 months they are hidden until someone checks them again. Re-checking a place and updating `last_verified` is a very welcome contribution.

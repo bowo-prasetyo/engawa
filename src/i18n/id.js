@@ -130,6 +130,7 @@ export default {
       library: 'Perpustakaan',
       'community-center': 'Balai warga',
       walk: 'Kelompok jalan kaki',
+      faith: 'Komunitas iman',
       other: 'Lainnya',
     },
     visit: 'Kunjungi halaman mereka',

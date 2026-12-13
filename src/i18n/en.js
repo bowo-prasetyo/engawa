@@ -130,6 +130,7 @@ export default {
       library: 'Library',
       'community-center': 'Community centre',
       walk: 'Walking group',
+      faith: 'Faith community',
       other: 'Other',
     },
     visit: 'Visit their page',
