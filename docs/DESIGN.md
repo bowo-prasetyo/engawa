@@ -534,7 +534,7 @@ Each phase is releasable on its own and ships only when its exit criteria are me
 ## 11. Open Questions
 
 1. **More lit hours:** the schedule covers Japan, western Indonesia, the World hour and the Americas (§3.3). Should central and eastern Indonesia, Oceania, or a morning hour be added later?
-2. **Translation reviewers:** who can review the Japanese and Indonesian text and cards?
+2. **Translation reviewers:** resolved. The maintainer, who is fluent in Japanese and Indonesian, reviewed both translations on 2026-12-13 (see [TRANSLATING.md](TRANSLATING.md)). A second, independent reviewer is still welcome, and future changes to the text need review in context.
 3. **Support data:** who re-checks crisis resources every six months?
 4. **Commons:** the directory is built and empty. Which places should be the first entries, and who can vouch for them?
 5. **Wording review:** who with mental-health experience could read the support and Shared Hours wording before Engawa is shared widely (§6.5)?

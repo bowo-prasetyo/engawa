@@ -72,6 +72,6 @@ npm run fonts          # rebuild font subsets after changing strings or prompts
 
 ## Before release
 
-1. **Crisis lines:** a maintainer checks each entry in `public/data/support.json` against its official source, fills in contacts, `source` and `last_verified`, and sets `verified: true`.
-2. **Translations:** a fluent speaker reviews the Japanese and Indonesian strings and prompts.
-3. **GitHub Pages:** in the repository settings, under Pages, set the source to "GitHub Actions". The deploy workflow runs on every push to `main`.
+1. **Crisis lines:** a maintainer checks each entry in `public/data/support.json` against its official source, fills in contacts, `source` and `last_verified`, and sets `verified: true`. *Done 2026-12-13; re-check every six months.*
+2. **Translations:** a fluent speaker reviews the Japanese and Indonesian strings and prompts. *Done 2026-12-13 by the maintainer, who is fluent in both (see [TRANSLATING.md](TRANSLATING.md)).*
+3. **GitHub Pages:** in the repository settings, under Pages, set the source to "GitHub Actions". The deploy workflow runs on every push to `main`. *Done; the site is live.*

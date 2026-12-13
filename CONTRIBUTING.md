@@ -64,7 +64,7 @@ Cards are gentle, open-ended questions or thoughts. They are universal and non-r
 
 ## Translations
 
-See [docs/TRANSLATING.md](docs/TRANSLATING.md). Reviews by fluent speakers of the existing Japanese and Indonesian text are especially welcome.
+See [docs/TRANSLATING.md](docs/TRANSLATING.md). The Japanese and Indonesian text was reviewed by a fluent speaker (the maintainer) on 2026-12-13. A second, independent review by another fluent speaker is still very welcome, especially of the support, crisis and passphrase text, and every new or changed string needs review in context.
 
 ## Lit hours
 
