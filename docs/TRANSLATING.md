@@ -1,6 +1,6 @@
 # Translator Guide
 
-Engawa speaks English, Japanese and Indonesian. This guide is for anyone reviewing those translations or adding a new language. Reviews by fluent speakers are the most valuable help the project can get: most of the Japanese and Indonesian text was written by the maintainer and has not yet been read by a native speaker.
+Engawa speaks English, Japanese and Indonesian. This guide is for anyone reviewing those translations or adding a new language. Reviews by fluent speakers are essential. The Japanese and Indonesian copy has not yet received a complete independent native-speaker review; passing automated checks must not be treated as proof of linguistic quality. In particular, do not mark safety, crisis, privacy or encryption copy as reviewed until a fluent reviewer has checked it against the English source.
 
 ## Where the text lives
 
@@ -12,7 +12,7 @@ Engawa speaks English, Japanese and Indonesian. This guide is for anyone reviewi
 | Helplines | `public/data/support.json` | Names, labels and hours; follow the helpline rules in CONTRIBUTING.md |
 | Commons | `public/data/commons.json` | Names and descriptions; English is required, others optional |
 
-English is the reference. If a key is missing in another language the app falls back to English, but tests require every language file to have exactly the same keys, the same `{placeholders}` and arrays of the same length.
+English is the reference. If a key is missing in another language the app falls back to English. Tests recursively check object keys, every array element, non-empty strings and exact `{placeholders}`. The localization coverage report also lists optional data fields that will fall back to English; those fallbacks must be intentional and recorded during review.
 
 ## Voice
 
@@ -34,14 +34,14 @@ Engawa should sound like a calm, kind host on a veranda: warm, plain and unhurri
 ### Indonesian
 
 * Use friendly, everyday standard Indonesian with **kamu**, not *Anda*: the tone is a kind neighbour, not a government form.
-* Current terms: *jurnal*, *rumah teh*, *jam menyala* (lit hours), *ruang bersama* (the commons), *frasa sandi* (passphrase). *Kata sandi* is more familiar but suggests a short password; reviewers are welcome to weigh in.
+* Current terms: *jurnal* for the feature, *renungan* for an individual personal reflection/entry (avoid switching casually to *catatan*), *rumah teh*, *jam menyala* (lit hours), *ruang bersama* (the commons), and *frasa sandi* (passphrase). *Kata sandi* is more familiar but suggests a short password; reviewers are welcome to weigh in.
 * Times use a full stop (21.00) as Indonesian style does; the app formats times with `Intl`, so only hand-written times in text need care.
 
 ## Placeholders and formatting
 
 * Keep `{placeholders}` exactly as they are, but move them wherever the sentence needs them: `'{time} in {place}'` becomes `'{place}では{time}'` in Japanese.
 * Dates, times, numbers, country and language names are formatted by the browser (`Intl`) and do not need translating.
-* Arrays must keep their length (for example the lantern words and the About page privacy list).
+* Arrays must keep their length and meaning (for example the lantern words and the About page privacy list). Each element is checked independently for placeholders and empty strings.
 
 ## Checking your work
 
@@ -62,3 +62,7 @@ This is a larger change, so please open an issue first. It needs:
 2. The language added to `LANGUAGES` in `scripts/validate-data.js`, and every required text in `prompts.json` and `hours.json` translated (the validator will list what is missing).
 3. Font support. The bundled Shippori Mincho subset covers Latin and Japanese only. A language in another script needs a suitable open-licence font, subset in `scripts/subset-fonts.py`.
 4. A fluent second reviewer before release.
+
+## Review record
+
+For each locale, record the reviewer, date, files/sections reviewed, and unresolved questions in the pull request. Reviewers should compare meaning against English, then assess natural phrasing in context. Give priority to crisis and emergency instructions, helpline names and hours, privacy/encryption limitations, consent, and irreversible actions. Automated tests cannot perform this review.
