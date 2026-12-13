@@ -73,6 +73,16 @@ export function synthHearth(length, sampleRate, random = Math.random) {
   return normalize(data, 0.7)
 }
 
+// A singing bowl for the Shared Hours bells: G3 with inharmonic partials,
+// each slightly detuned so the tone beats slowly as it fades.
+export const BOWL_PARTIALS = [
+  { ratio: 1, amp: 1, decay: 9, detune: 0.6 },
+  { ratio: 2.71, amp: 0.45, decay: 6, detune: 1.1 },
+  { ratio: 5.1, amp: 0.18, decay: 3.5, detune: 1.7 },
+  { ratio: 8.2, amp: 0.06, decay: 1.8, detune: 2.3 },
+]
+export const BOWL_FREQUENCY = 196
+
 /** Seconds until the next chime, between 4 and 14. */
 export function nextChimeDelay(random = Math.random) {
   return 4 + random() * 10
@@ -132,6 +142,57 @@ export class Soundscape {
     const node = this.layers[layer]
     if (node) node.gain.setTargetAtTime(this.levels[layer] ** 2 * LAYER_GAIN[layer], this.ctx.currentTime, 0.6)
     if (layer === 'chimes') this.#scheduleChimes()
+  }
+
+  /** Ring the singing bowl once. Plays only while the soundscape is running. */
+  bell() {
+    if (!this.running) return false
+    const { ctx } = this
+    const when = ctx.currentTime + 0.05
+    const out = ctx.createGain()
+    out.gain.value = 0.32
+    out.connect(this.master)
+    for (const { ratio, amp, decay, detune } of BOWL_PARTIALS) {
+      for (const sign of [-1, 1]) {
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        osc.frequency.value = BOWL_FREQUENCY * ratio + (sign * detune) / 2
+        gain.gain.setValueAtTime(0, when)
+        gain.gain.linearRampToValueAtTime(amp / 2, when + 0.01)
+        gain.gain.exponentialRampToValueAtTime(0.0001, when + decay)
+        osc.connect(gain).connect(out)
+        osc.start(when)
+        osc.stop(when + decay + 0.1)
+      }
+    }
+    return true
+  }
+
+  /** The sound of tea being poured: filtered noise that rises and settles. */
+  pour() {
+    if (!this.running) return false
+    const { ctx } = this
+    const when = ctx.currentTime + 0.02
+    const seconds = 2.4
+    const frames = Math.floor(ctx.sampleRate * seconds)
+    const buffer = ctx.createBuffer(1, frames, ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < frames; i++) data[i] = Math.random() * 2 - 1
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'bandpass'
+    filter.Q.value = 3
+    filter.frequency.setValueAtTime(500, when)
+    filter.frequency.exponentialRampToValueAtTime(1400, when + seconds)
+    const gain = ctx.createGain()
+    gain.gain.setValueAtTime(0, when)
+    gain.gain.linearRampToValueAtTime(0.25, when + 0.3)
+    gain.gain.setValueAtTime(0.25, when + seconds - 0.6)
+    gain.gain.linearRampToValueAtTime(0, when + seconds)
+    source.connect(filter).connect(gain).connect(this.master)
+    source.start(when)
+    return true
   }
 
   #build() {

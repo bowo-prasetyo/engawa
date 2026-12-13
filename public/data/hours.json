@@ -1,0 +1,29 @@
+[
+  {
+    "id": "jp-evening",
+    "timeZone": "Asia/Tokyo",
+    "start": "21:00",
+    "durationMinutes": 60,
+    "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+    "label": { "en": "Evening in Japan", "ja": "日本の夜", "id": "Malam di Jepang" },
+    "place": { "en": "Japan", "ja": "日本", "id": "Jepang" }
+  },
+  {
+    "id": "id-evening",
+    "timeZone": "Asia/Jakarta",
+    "start": "21:00",
+    "durationMinutes": 60,
+    "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+    "label": { "en": "Evening in western Indonesia", "ja": "インドネシア西部の夜", "id": "Malam di Indonesia bagian barat" },
+    "place": { "en": "western Indonesia", "ja": "インドネシア西部", "id": "Indonesia bagian barat" }
+  },
+  {
+    "id": "world",
+    "timeZone": "UTC",
+    "start": "20:00",
+    "durationMinutes": 60,
+    "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+    "label": { "en": "World hour", "ja": "世界の時間", "id": "Jam dunia" },
+    "place": { "en": "UTC", "ja": "協定世界時（UTC）", "id": "UTC" }
+  }
+]

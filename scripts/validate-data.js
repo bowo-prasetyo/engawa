@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { WEEKDAYS, findOverlaps, isValidTimeZone } from '../src/services/hours.js'
 
 export const LANGUAGES = ['en', 'ja', 'id']
 export const SUPPORT_MAX_AGE_DAYS = 183
@@ -82,10 +83,32 @@ export function validateSupport(entries, today = new Date()) {
   return { errors, warnings }
 }
 
+export function validateHours(hours) {
+  const errors = []
+  if (!Array.isArray(hours) || hours.length === 0) return ['hours.json: must be a non-empty array']
+  checkIds(hours, 'hours.json', errors)
+  hours.forEach((h, i) => {
+    const where = `hours.json[${i}] (${h.id})`
+    if (!isNonEmpty(h.timeZone) || !isValidTimeZone(h.timeZone)) errors.push(`${where}: timeZone must be an IANA time zone, e.g. "Asia/Tokyo"`)
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h.start ?? '')) errors.push(`${where}: start must be HH:MM in 24-hour time`)
+    if (!Number.isInteger(h.durationMinutes) || h.durationMinutes < 15 || h.durationMinutes > 120) errors.push(`${where}: durationMinutes must be a whole number from 15 to 120`)
+    if (!Array.isArray(h.days) || h.days.length === 0 || h.days.some((d) => !WEEKDAYS.includes(d)) || new Set(h.days).size !== h.days.length) {
+      errors.push(`${where}: days must list weekdays once each, from ${WEEKDAYS.join(', ')}`)
+    }
+    for (const lang of LANGUAGES) {
+      if (!isNonEmpty(h.label?.[lang])) errors.push(`${where}: label.${lang} is required`)
+      if (!isNonEmpty(h.place?.[lang])) errors.push(`${where}: place.${lang} is required`)
+    }
+  })
+  // Only look for overlaps once every entry is well formed.
+  if (!errors.length) for (const pair of findOverlaps(hours)) errors.push(`hours.json: ${pair} overlap; lit hours must not overlap`)
+  return errors
+}
+
 function main() {
   const dataDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data')
   const read = (name) => JSON.parse(readFileSync(join(dataDir, name), 'utf8'))
-  const errors = [...validatePrompts(read('prompts.json'))]
+  const errors = [...validatePrompts(read('prompts.json')), ...validateHours(read('hours.json'))]
   const support = validateSupport(read('support.json'))
   errors.push(...support.errors)
   for (const w of support.warnings) console.warn(`warning: ${w}`)

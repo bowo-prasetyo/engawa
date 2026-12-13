@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document version** | 1.3 (solo-only: no connections between visitors; Shared Hours; see [Appendix C](#appendix-c-changes-from-v12)) |
-| **Status** | Phase 1 live; Phase 2 in design |
+| **Status** | Phase 1 live; Phase 2 built (see [PHASE2.md](PHASE2.md)) |
 | **License** | MPL-2.0 |
 | **Target hosting** | GitHub Pages (static, client-only) |
 | **Core stack** | Vue 3 (Composition API), Vue Router (hash mode), Vite, Web Audio API, IndexedDB, Service Worker (PWA) |
@@ -299,7 +299,8 @@ engawa/
     "start": "21:00",
     "durationMinutes": 60,
     "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
-    "label": { "en": "Evening in Japan", "ja": "日本の夜", "id": "Malam di Jepang" }
+    "label": { "en": "Evening in Japan", "ja": "日本の夜", "id": "Malam di Jepang" },
+    "place": { "en": "Japan", "ja": "日本", "id": "Jepang" }
   },
   {
     "id": "id-evening",
@@ -307,7 +308,8 @@ engawa/
     "start": "21:00",
     "durationMinutes": 60,
     "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
-    "label": { "en": "Evening in western Indonesia", "ja": "インドネシア西部の夜", "id": "Malam di Indonesia bagian barat" }
+    "label": { "en": "Evening in western Indonesia", "ja": "インドネシア西部の夜", "id": "Malam di Indonesia bagian barat" },
+    "place": { "en": "western Indonesia", "ja": "インドネシア西部", "id": "Indonesia bagian barat" }
   },
   {
     "id": "world",
@@ -315,12 +317,15 @@ engawa/
     "start": "20:00",
     "durationMinutes": 60,
     "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
-    "label": { "en": "World hour", "ja": "世界の時間", "id": "Jam dunia" }
+    "label": { "en": "World hour", "ja": "世界の時間", "id": "Jam dunia" },
+    "place": { "en": "UTC", "ja": "協定世界時（UTC）", "id": "UTC" }
   }
 ]
 ```
 
-Validation: unique ids, a valid IANA time zone, `HH:MM` start, duration 15–120 minutes, at least one day, labels in all three languages, and no two lit hours overlapping (checked across time zones by converting to UTC).
+`label` names the lit hour; `place` names where its time belongs, for lines such as *"21:00 in Japan"*.
+
+Validation: unique ids, a valid IANA time zone, `HH:MM` start, duration 15–120 minutes, at least one day (each listed once), `label` and `place` in all three languages, and no two lit hours overlapping (checked in UTC over a winter and a summer fortnight, so overlaps that only happen during daylight saving are caught).
 
 ### 7.3 Wisdom Prompts (`/data/prompts.json`)
 
@@ -435,7 +440,7 @@ Prompts and greetings are universal and non-religious. Prompts must be gentle, o
 
 ### 9.3 Automated Validation
 
-`scripts/validate-data.js` runs in CI: JSON schema checks, required languages, URL format, digits-only dial numbers, and freshness (support entries older than 6 months fail the build; commons entries older than 12 months warn). Tests also check that every UI string, card and helpline name is covered by the font subset.
+`scripts/validate-data.js` runs in CI: JSON schema checks, required languages, URL format, digits-only dial numbers, and freshness (support entries older than 6 months fail the build; commons entries older than 12 months warn). It also checks `hours.json` (§7.2). Tests check that every UI string, card, helpline name and lit-hour label is covered by the font subset.
 
 ---
 
@@ -446,7 +451,8 @@ Each phase is releasable on its own and ships only when its exit criteria are me
 ### Phase 1 — Solo Sanctuary & Offline Mode ✅ (live)
 * Threshold, journal with export/import, wisdom cards, procedural soundscape, Support and About pages, English/Japanese/Indonesian, day/night themes, offline use, strict CSP, CI and Pages deployment. Details in [PHASE1.md](PHASE1.md).
 
-### Phase 2 — The Tea House: Shared Hours
+### Phase 2 — The Tea House: Shared Hours ✅ (built)
+* Details in [PHASE2.md](PHASE2.md).
 * `hours.json` with validation; `hours.js` for lit hours, breath phase, bells, card of the evening and `.ics` export.
 * Tea House view: hearth glow, breathing guide with words, card of the evening, private "pour a cup", hour bell in the soundscape.
 * Threshold shows the next lit hour; remove the "veranda" and "later season" wording from the app; the "conversation" mood points to the Commons (or, until it exists, says so gently).
