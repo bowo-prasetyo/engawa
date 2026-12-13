@@ -14,8 +14,10 @@ The mark is drawn once, below, on a 64-unit grid. This script writes:
     docs/brand/lockup.svg         mark with the 縁側 Engawa wordmark, outlined
     docs/brand/lockup-reversed.svg
     docs/brand/palette.svg        the palette, for the brand guide
+    docs/brand/social-preview.svg the repository's social preview (1280 x 640),
+    docs/brand/social-preview.png   uploaded by hand in GitHub's settings
 
-Run after changing the mark or the palette:
+Run after changing the mark, the palette or the tagline:
 
     pip install fonttools brotli cairosvg
     npm run brand
@@ -25,6 +27,7 @@ outlines, so the lockup needs no font wherever it is used.
 """
 import io
 import pathlib
+import re
 import struct
 
 import cairosvg
@@ -169,6 +172,53 @@ def palette():
     )
 
 
+def tagline(locale):
+    """The app's own tagline, read from src/i18n so the preview stays in step."""
+    source = (ROOT / "src" / "i18n" / f"{locale}.js").read_text()
+    return re.search(r"tagline: '([^']+)'", source).group(1)
+
+
+def social_preview():
+    """1280 x 640, GitHub's recommended size. Everything sits inside a 1200 x 628
+    centre so sites that crop to 1.91 : 1 lose nothing but ground."""
+    regular = FONTS / "shippori-mincho-400.woff2"
+    semibold = FONTS / "shippori-mincho-600.woff2"
+    muted, faint = "#B5AD9C", "#8E877A"
+    x = 480  # text column; keeps 96 px or more from the right edge
+
+    ja_name, ja_width = outline(semibold, "縁側", 88, x, 206, tracking=0.08)
+    en_name, _ = outline(regular, "Engawa", 52, x + ja_width + 28, 206, tracking=0.06)
+
+    # Break the English tagline before "and" so it sits in two calm lines.
+    words = tagline("en").split(" ")
+    split = words.index("and")
+    en1, _ = outline(regular, " ".join(words[:split]), 32, x, 288)
+    en2, _ = outline(regular, " ".join(words[split:]), 32, x, 336)
+    ja, _ = outline(regular, tagline("ja"), 24, x, 400)
+    id_, _ = outline(regular, tagline("id"), 21, x, 440)
+
+    features = "Private journal  ·  Shared Hours  ·  Works offline  ·  No accounts, no tracking"
+    _, feat_width = outline(regular, features, 19, 0, 0)
+    feat, _ = outline(regular, features, 19, (1280 - feat_width) / 2, 572)
+
+    # The mark, large and vertically centred on the text block, with a faint
+    # floor line running across the image like the veranda itself.
+    scale = 4.4
+    mark_x, mark_y = 112, 290 - 32.5 * scale
+    body = (
+        f'<rect width="1280" height="640" fill="{SUMI}"/>'
+        f'<g transform="translate({mark_x} {mark_y:.1f}) scale({scale})">{mark(KINARI)}</g>'
+        f'<rect x="96" y="512" width="1088" height="1.5" fill="{KINARI}" opacity=".18"/>'
+        f'<path d="{ja_name}" fill="{KINARI}"/>'
+        f'<path d="{en_name}" fill="{muted}"/>'
+        f'<path d="{en1}{en2}" fill="{KINARI}"/>'
+        f'<path d="{ja}" fill="{muted}"/>'
+        f'<path d="{id_}" fill="{muted}"/>'
+        f'<path d="{feat}" fill="{faint}"/>'
+    )
+    return svg(body, width=1280, height=640, title="Engawa 縁側: " + tagline("en"))
+
+
 def main():
     BRAND.mkdir(parents=True, exist_ok=True)
 
@@ -178,6 +228,11 @@ def main():
     (BRAND / "lockup.svg").write_text(lockup(SUMI, "#5F5B52"))
     (BRAND / "lockup-reversed.svg").write_text(lockup(KINARI, "#B5AD9C"))
     (BRAND / "palette.svg").write_text(palette())
+    preview = social_preview()
+    (BRAND / "social-preview.svg").write_text(preview)
+    (BRAND / "social-preview.png").write_bytes(
+        cairosvg.svg2png(bytestring=preview.encode(), output_width=1280, output_height=640)
+    )
 
     (PUBLIC / "favicon.ico").write_bytes(ico([(s, png(tile(), s)) for s in (16, 32, 48)]))
     (PUBLIC / "icon-192.png").write_bytes(png(tile(), 192))
@@ -185,7 +240,7 @@ def main():
     (PUBLIC / "apple-touch-icon.png").write_bytes(png(full_bleed(0.72), 180))
     (PUBLIC / "icon-maskable-512.png").write_bytes(png(full_bleed(0.62), 512))
 
-    for path in sorted([*PUBLIC.glob("icon*"), *PUBLIC.glob("*.ico"), *PUBLIC.glob("apple*"), *BRAND.glob("*.svg")]):
+    for path in sorted([*PUBLIC.glob("icon*"), *PUBLIC.glob("*.ico"), *PUBLIC.glob("apple*"), *BRAND.glob("*.svg"), *BRAND.glob("*.png")]):
         print(f"{path.relative_to(ROOT)}  {path.stat().st_size:,} bytes")
 
 
