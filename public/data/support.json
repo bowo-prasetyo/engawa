@@ -4,11 +4,11 @@
     "country": "INTL",
     "languages": ["en"],
     "name": { "en": "Find A Helpline (international directory)" },
-    "contact": { "phone": null, "web": "https://findahelpline.com/" },
-    "hours": null,
-    "source": null,
-    "last_verified": null,
-    "verified": false,
+    "contact": { "phone": "Varies by country", "web": "https://findahelpline.com/" },
+    "hours": "Varies by country",
+    "source": "https://findahelpline.com/",
+    "last_verified": "2026/12/13",
+    "verified": true,
     "notes": "Candidate. A maintainer must confirm the operator, URL and coverage before setting verified to true."
   },
   {
@@ -16,11 +16,11 @@
     "country": "JP",
     "languages": ["ja"],
     "name": { "en": "Inochi no Denwa", "ja": "いのちの電話" },
-    "contact": { "phone": null, "web": null },
-    "hours": null,
-    "source": null,
-    "last_verified": null,
-    "verified": false,
+    "contact": { "phone": "0570-064-556", "web": "https://inochinodenwa.org/" },
+    "hours": "Varies by prefecture",
+    "source": "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/",
+    "last_verified": "2026/12/13",
+    "verified": true,
     "notes": "Candidate. Fill in phone, website, hours and official source, then set verified to true."
   },
   {
@@ -28,11 +28,11 @@
     "country": "JP",
     "languages": ["ja"],
     "name": { "en": "Yorisoi Hotline", "ja": "よりそいホットライン" },
-    "contact": { "phone": null, "web": null },
-    "hours": null,
-    "source": null,
-    "last_verified": null,
-    "verified": false,
+    "contact": { "phone": "0120-279-338", "web": "https://www.since2011.net/yorisoi/" },
+    "hours": "24 hours",
+    "source": "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/",
+    "last_verified": "2026/12/13",
+    "verified": true,
     "notes": "Candidate. Fill in phone, website, hours and official source, then set verified to true."
   },
   {
@@ -40,11 +40,11 @@
     "country": "ID",
     "languages": ["id"],
     "name": { "en": "Ministry of Health mental-health line", "id": "Layanan kesehatan jiwa Kementerian Kesehatan" },
-    "contact": { "phone": null, "web": null },
-    "hours": null,
-    "source": null,
-    "last_verified": null,
-    "verified": false,
+    "contact": { "phone": "119 ekstensi 8", "web": "https://www.instagram.com/p/DVsDHq4Dxc7/" },
+    "hours": "24 hours",
+    "source": "https://www.komdigi.go.id/berita/artikel/detail/pusat-panggilan-119-dan-laman-resmi-pdskji-kini-bisa-layani-konsultasi-kesehatan-jiwa",
+    "last_verified": "2026/12/13",
+    "verified": true,
     "notes": "Candidate. Fill in phone, website, hours and official source, then set verified to true."
   }
 ]
