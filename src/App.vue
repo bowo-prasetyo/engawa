@@ -1,0 +1,64 @@
+<script setup>
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
+import { useI18n } from './i18n/index.js'
+import AppHeader from './components/AppHeader.vue'
+import SoundscapePanel from './components/SoundscapePanel.vue'
+
+const { t, locale } = useI18n()
+const route = useRoute()
+const main = ref(null)
+const offline = ref(!navigator.onLine)
+let firstNavigation = true
+
+function setOnline() { offline.value = false }
+function setOffline() { offline.value = true }
+onMounted(() => {
+  addEventListener('online', setOnline)
+  addEventListener('offline', setOffline)
+})
+onBeforeUnmount(() => {
+  removeEventListener('online', setOnline)
+  removeEventListener('offline', setOffline)
+})
+
+watch(
+  [() => route.meta.title, locale],
+  ([title]) => {
+    const brand = locale.value === 'ja' ? '縁側' : `Engawa 縁側`
+    document.title = title ? `${t(title)} · ${brand}` : brand
+  },
+  { immediate: true },
+)
+
+// Move focus to the main region after navigation so screen readers announce it.
+watch(
+  () => route.fullPath,
+  () => {
+    if (firstNavigation) {
+      firstNavigation = false
+      return
+    }
+    requestAnimationFrame(() => main.value?.focus({ preventScroll: true }))
+  },
+)
+</script>
+
+<template>
+  <a class="skip-link" href="#main" @click.prevent="main?.focus()">{{ t('common.skip') }}</a>
+  <AppHeader />
+  <p v-if="offline" class="offline small muted" role="status">{{ t('common.offline') }}</p>
+  <main id="main" ref="main" tabindex="-1">
+    <RouterView v-slot="{ Component }">
+      <Transition name="fade" mode="out-in">
+        <component :is="Component" />
+      </Transition>
+    </RouterView>
+  </main>
+  <SoundscapePanel />
+</template>
+
+<style scoped>
+main:focus { outline: none; }
+.offline { text-align: center; margin: 0.5rem 0 0; }
+</style>

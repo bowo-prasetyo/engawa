@@ -78,7 +78,7 @@ Engawa is deployed as static files on GitHub Pages. We operate no servers. Peer 
 | Routing | Vue Router with `createWebHashHistory()` | Works on GitHub Pages without 404 tricks. Routes: `/#/`, `/#/journal`, `/#/teahouse`, `/#/veranda`, `/#/commons`, `/#/about`. |
 | P2P | Trystero (Nostr strategy) | Signaling only; SDP encrypted with a per-room password (§5.2). |
 | Audio | Web Audio API | Procedural rain, chimes and hearth: no audio downloads. Starts only after a user gesture (§3.1). |
-| Storage | IndexedDB (small wrapper such as `idb`) | Journal and settings. `navigator.storage.persist()` requested (§3.4). `sessionStorage` for the session lantern. |
+| Storage | IndexedDB (via `idb`) | Journal entries; `navigator.storage.persist()` requested (§3.2). Non-sensitive preferences in `localStorage` so they load before first render; session lantern and mood in `sessionStorage`. |
 | Offline | Service worker (`vite-plugin-pwa`) | Phase 1 "offline mode" depends on this. |
 | Fonts | **Self-hosted, subsetted** | No Google Fonts CDN: it would send every visitor's IP to a third party (§8.2). |
 | Deploy | GitHub Actions → GitHub Pages | |
