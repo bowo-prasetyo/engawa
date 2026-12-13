@@ -4,7 +4,7 @@ A calm sanctuary for unhurried presence: a private journal with daily wisdom car
 
 Engawa is not a crisis or counseling service.
 
-**Status:** Phase 1 (journal, cards, soundscape, support page, offline use) is live. Phase 2, the tea house's Shared Hours, is next. See the roadmap in the design document.
+**Status:** Phase 1 (journal, cards, soundscape, support page, offline use) is live. Phase 2, the tea house's Shared Hours, is built. See the roadmap in the design document.
 
 ## Development
 
@@ -20,12 +20,13 @@ npm run check    # data validation, tests and production build
 
 ## Contributing content
 
-Wisdom cards live in `public/data/prompts.json` (English, Japanese and Indonesian are all required). Support resources live in `public/data/support.json` and are shown only after a maintainer has checked them against an official source. `npm run validate:data` checks both.
+Wisdom cards live in `public/data/prompts.json` (English, Japanese and Indonesian are all required). Support resources live in `public/data/support.json` and are shown only after a maintainer has checked them against an official source. The tea house's lit hours live in `public/data/hours.json`. `npm run validate:data` checks all three.
 
 ## Documents
 
 - Design document: [docs/DESIGN.md](docs/DESIGN.md)
 - Phase 1 implementation notes: [docs/PHASE1.md](docs/PHASE1.md)
+- Phase 2 implementation notes: [docs/PHASE2.md](docs/PHASE2.md)
 
 ## License
 

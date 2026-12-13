@@ -32,6 +32,7 @@ def text_sources():
     yield from sorted((ROOT / "src" / "i18n").glob("*.js"))
     yield ROOT / "public" / "data" / "prompts.json"
     yield ROOT / "public" / "data" / "support.json"  # helpline names are headings
+    yield ROOT / "public" / "data" / "hours.json"  # lit-hour labels are headings
 
 
 def characters():

@@ -43,6 +43,15 @@ function setMaster(value) {
   persist()
 }
 
+/** Ring the tea-house bell; silent unless sound is already playing. */
+function bell() {
+  return state.playing && engine.bell()
+}
+
+function pour() {
+  return state.playing && engine.pour()
+}
+
 export function useSoundscape() {
-  return { state: readonly(state), play, stop, setLevel, setMaster, LAYERS }
+  return { state: readonly(state), play, stop, setLevel, setMaster, bell, pour, LAYERS }
 }

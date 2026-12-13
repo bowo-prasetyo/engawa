@@ -4,12 +4,14 @@ import { useRouter, RouterLink } from 'vue-router'
 import { useI18n, messages } from '../i18n/index.js'
 import { useSession } from '../composables/useSession.js'
 import { useSoundscape } from '../composables/useSoundscape.js'
+import { useLitHours } from '../composables/useLitHours.js'
 import { lanternAlias } from '../services/lantern.js'
 import LanternMark from '../components/LanternMark.vue'
 
 const { t, locale } = useI18n()
 const { lantern, mood, setMood, relight, MOODS } = useSession()
 const { play } = useSoundscape()
+const { current: litNow, next: litNext, localized, when } = useLitHours({ tick: 30_000 })
 const router = useRouter()
 const withRain = ref(true)
 
@@ -23,10 +25,10 @@ function partOfDay(hour) {
 const greeting = computed(() => t(`greeting.${partOfDay(new Date().getHours())}`))
 const alias = computed(() => lanternAlias(lantern.value, messages[locale.value].lantern))
 
-async function enter() {
+function enter(path) {
   // This click is the user gesture that browsers require before audio.
   if (withRain.value) play({ rainOnly: true })
-  router.push('/journal')
+  router.push(path)
 }
 </script>
 
@@ -63,23 +65,22 @@ async function enter() {
 
     <section aria-labelledby="paths-title">
       <h2 id="paths-title">{{ t('threshold.pathsTitle') }}</h2>
+      <label class="small rain">
+        <input type="checkbox" v-model="withRain" />
+        {{ t('threshold.withRain') }}
+      </label>
       <div class="paths">
         <div class="path panel open">
           <h3>{{ t('threshold.journal') }}</h3>
           <p class="muted small">{{ t('threshold.journalHint') }}</p>
-          <label class="small rain">
-            <input type="checkbox" v-model="withRain" />
-            {{ t('threshold.withRain') }}
-          </label>
-          <button type="button" class="primary" @click="enter">{{ t('threshold.enter') }}</button>
+          <button type="button" class="primary" @click="enter('/journal')">{{ t('threshold.enter') }}</button>
         </div>
-        <div class="path panel closed" aria-disabled="true">
+        <div class="path panel open" :class="{ lit: litNow }">
           <h3>{{ t('threshold.teahouse') }}</h3>
-          <p class="muted small">{{ t('threshold.later') }}</p>
-        </div>
-        <div class="path panel closed" aria-disabled="true">
-          <h3>{{ t('threshold.veranda') }}</h3>
-          <p class="muted small">{{ t('threshold.later') }}</p>
+          <p class="muted small">{{ t('threshold.teahouseHint') }}</p>
+          <p class="small when" v-if="litNow">{{ t('threshold.teahouseLit', { label: localized(litNow.hour.label) }) }}</p>
+          <p class="small when" v-else-if="litNext">{{ t('threshold.teahouseNext', { when: when(litNext.start) }) }}</p>
+          <button type="button" :class="{ primary: litNow }" @click="enter('/teahouse')">{{ t('threshold.enterTeahouse') }}</button>
         </div>
       </div>
     </section>
@@ -150,7 +151,7 @@ async function enter() {
   align-items: center;
   margin-bottom: 1rem;
 }
-.closed { opacity: 0.6; }
-.closed p { margin: 0; }
+.when { margin: 0 0 1rem; }
+.lit { border-color: var(--accent); }
 .not-crisis { border-top: 1px solid var(--line); padding-top: 1.5rem; }
 </style>
