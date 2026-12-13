@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document version** | 1.3 (solo-only: no connections between visitors; Shared Hours; see [Appendix C](#appendix-c-changes-from-v12)) |
-| **Status** | Phase 1 live; Phase 2 built (see [PHASE2.md](PHASE2.md)) |
+| **Status** | Phases 1 and 2 live; Phase 3 built (see [PHASE3.md](PHASE3.md)) |
 | **License** | MPL-2.0 |
 | **Target hosting** | GitHub Pages (static, client-only) |
 | **Core stack** | Vue 3 (Composition API), Vue Router (hash mode), Vite, Web Audio API, IndexedDB, Service Worker (PWA) |
@@ -107,7 +107,7 @@ Engawa's foundation. It works fully offline with nobody else online.
 * Private reflections stored only in local IndexedDB, written alongside the ambient soundscape and a daily wisdom card.
 * **Export** to JSON and Markdown so visitors own their reflections. **Import** from the JSON export.
 * **Persistence:** call `navigator.storage.persist()` on first save. If the browser refuses, show a gentle note recommending regular export.
-* **Optional passphrase lock** (Phase 3): entries encrypted with AES-GCM using a key derived from the passphrase (PBKDF2 or Argon2 via WebCrypto/WASM), for people who share a device. A lost passphrase cannot be recovered; the UI states this clearly.
+* **Optional passphrase lock** (Phase 3), for people who share a device. Details in §5.3. A lost passphrase cannot be recovered; the UI states this before the lock is set and asks the visitor to confirm they understand.
 * **Delete everything:** one control that wipes all local Engawa data.
 
 ### 3.3 The Tea House (`/#/teahouse`): Shared Hours
@@ -202,9 +202,24 @@ Shared Hours keep many visitors in step with no network at all. Everything is a 
 | **GitHub (Pages host)** | Ordinary web server access logs (IP address, time, pages and files requested) when the site's files are loaded: on the first visit and when the app updates. Not what anyone writes or does in the app. |
 | **Sites you choose to open** | Links on the Support page and in the Commons open other organizations' websites, which have their own privacy practices. Engawa sends them nothing; `no-referrer` hides which page you came from. |
 | **Other visitors** | Nothing. Engawa never connects visitors to each other. |
-| **Anyone with your device** | Your journal, unless a passphrase is set (Phase 3, §10). |
+| **Anyone with your device** | Your journal, unless a passphrase is set and the journal is locked (§5.3). Even then, how many reflections there are and when they were written. |
 
 Engawa cannot protect against software or people that already have access to your device.
+
+### 5.3 The Passphrase Lock
+
+**Threat model.** Someone else who uses the same device and browser, and opens Engawa while the journal is locked. The lock is not meant to resist malware, someone watching the screen while the journal is open, or forensic recovery of the disk.
+
+**Design** (all WebCrypto, no added dependencies):
+* **Envelope encryption.** A random 256-bit *journal key* encrypts every entry with AES-GCM (random 96-bit IV per write). The journal key is itself encrypted ("wrapped") with AES-GCM under a key derived from the passphrase with **PBKDF2-HMAC-SHA-256, 600,000 iterations** and a random 128-bit salt. Changing the passphrase re-wraps only the journal key.
+* **Wrong passphrases** are detected because the wrapped key fails GCM authentication. Nothing else about the passphrase is stored.
+* **Entries** keep their id and dates readable (for sorting and merging); text, mood and card are sealed. The entry id is the GCM additional data, so sealed contents cannot be moved to another entry.
+* **Passphrases** are Unicode-normalized (NFC) so the same words typed on different keyboards give the same key. Minimum 8 characters; the UI suggests a few unrelated words.
+* **The journal key** is kept in memory as a non-extractable `CryptoKey`, never stored. The journal locks when the tab closes or reloads, on "Lock now", and after 10 minutes with the tab hidden.
+* **Atomic changes.** Setting or removing the passphrase encrypts or decrypts every entry first, then writes all entries and the lock record in one IndexedDB transaction, so an interruption leaves either the old state or the new one.
+* **Exports.** Plain JSON and Markdown need the journal unlocked and say they are unprotected. A **locked copy** (JSON, `version: 2`) contains the lock record and sealed entries, and can be exported even while locked. Importing it asks for that file's passphrase; the entries are then sealed with this device's key if the journal here is locked, or stored plain if not. Files whose PBKDF2 settings fall outside 1,000–10,000,000 iterations are refused.
+
+**Honest limits.** The app states the first three: entry count and dates are visible; a forgotten passphrase means the reflections are gone; it cannot help while the journal is open or against harmful software. Also: the browser may keep fragments of earlier unencrypted data on disk for a while after the lock is set, and anyone who can run code in the page (for example through a compromised browser extension) can read what the visitor reads.
 
 ---
 
@@ -423,6 +438,14 @@ A helpline with one number may use `contact.phone` and `contact.dial` directly, 
 { "id": "uuid", "createdAt": 1797142020000, "updatedAt": 1797142020000, "mood": "quietly-grateful", "promptId": "wabi-01", "text": "...", "encrypted": false }
 ```
 
+With a passphrase lock (§5.3), entries are stored sealed, and the lock record lives in a separate `meta` store (database version 2):
+
+```json
+{ "id": "uuid", "createdAt": 1797142020000, "updatedAt": 1797142020000, "encrypted": true, "iv": "base64 (12 bytes)", "data": "base64 AES-GCM ciphertext of {text, mood, promptId}" }
+
+{ "id": "lock", "lock": { "version": 1, "kdf": { "name": "PBKDF2", "hash": "SHA-256", "iterations": 600000, "salt": "base64 (16 bytes)" }, "wrappedKey": { "iv": "base64", "data": "base64" } } }
+```
+
 ---
 
 ## 8. Visual, Aesthetic & Accessibility Direction
@@ -481,7 +504,8 @@ Each phase is releasable on its own and ships only when its exit criteria are me
 * Accessibility: the breathing guide works with reduced motion (text and gentle opacity instead of scaling) and with screen readers (phase announced only when the visitor turns that on).
 * **Exit criteria:** two browsers in different time zones show the same breath phase and card during a lit hour (automated test with a fixed clock); daylight-saving and day-boundary cases covered by unit tests; no requests to other origins (automated); offline works; accessibility checks pass.
 
-### Phase 3 — Journal Passphrase
+### Phase 3 — Journal Passphrase ✅ (built)
+* Details in [PHASE3.md](PHASE3.md); design in §5.3.
 * Optional AES-GCM encryption of journal entries with a key derived from a passphrase (PBKDF2 via WebCrypto); clear warning that a lost passphrase cannot be recovered; export of encrypted and decrypted forms.
 
 ### Phase 4 — Commons & Localization

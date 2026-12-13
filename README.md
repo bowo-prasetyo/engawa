@@ -4,7 +4,7 @@ A calm sanctuary for unhurried presence: a private journal with daily wisdom car
 
 Engawa is not a crisis or counseling service.
 
-**Status:** Phase 1 (journal, cards, soundscape, support page, offline use) is live. Phase 2, the tea house's Shared Hours, is built. See the roadmap in the design document.
+**Status:** Phase 1 (journal, cards, soundscape, support page, offline use) and Phase 2 (the tea house's Shared Hours) are live. Phase 3, an optional passphrase lock for the journal, is built. See the roadmap in the design document.
 
 ## Development
 
@@ -27,6 +27,7 @@ Wisdom cards live in `public/data/prompts.json` (English, Japanese and Indonesia
 - Design document: [docs/DESIGN.md](docs/DESIGN.md)
 - Phase 1 implementation notes: [docs/PHASE1.md](docs/PHASE1.md)
 - Phase 2 implementation notes: [docs/PHASE2.md](docs/PHASE2.md)
+- Phase 3 implementation notes: [docs/PHASE3.md](docs/PHASE3.md)
 
 ## License
 

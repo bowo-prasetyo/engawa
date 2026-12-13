@@ -1,9 +1,11 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from '../i18n/index.js'
 import { useSession } from '../composables/useSession.js'
 import { usePrompts } from '../composables/usePrompts.js'
 import WisdomCard from '../components/WisdomCard.vue'
+import JournalLock from '../components/JournalLock.vue'
+import { useJournalLock } from '../composables/useJournalLock.js'
 import {
   addEntry,
   updateEntry,
@@ -12,15 +14,25 @@ import {
   importEntries,
   deleteJournal,
   requestPersistence,
+  getLock,
+  listSealed,
+  countEntries,
+  openSealedExport,
+  JournalLockedError,
   MAX_TEXT_LENGTH,
 } from '../services/storage.js'
-import { toJson, toMarkdown, parseExport, exportFileName, downloadFile } from '../services/exporter.js'
+import { toJson, toLockedJson, toMarkdown, parseExport, exportFileName, downloadFile } from '../services/exporter.js'
+import { WrongPassphraseError } from '../services/crypto.js'
 import { promptText } from '../services/prompts.js'
 import { clearSettings } from '../services/settings.js'
 
 const { t, locale } = useI18n()
 const { mood } = useSession()
 const { byId, ensureLoaded } = usePrompts()
+const lock = useJournalLock()
+const key = () => lock.currentKey()
+const locked = computed(() => lock.state.status === 'locked')
+const hasLock = computed(() => lock.state.status === 'locked' || lock.state.status === 'unlocked')
 
 const entries = shallowRef([])
 const draft = ref('')
@@ -33,15 +45,42 @@ const status = ref('')
 const persisted = ref(undefined)
 const textarea = ref(null)
 const fileInput = ref(null)
+const storedCount = ref(0)
+const lockedFile = ref(null) // { lock, entries } of a locked export waiting for its passphrase
+const filePassphrase = ref('')
+const fileError = ref('')
+const fileBusy = ref(false)
 
 const dateFmt = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'long', timeStyle: 'short' }))
 
 async function refresh() {
-  entries.value = await listEntries()
+  storedCount.value = await countEntries()
+  if (locked.value) {
+    entries.value = []
+    return
+  }
+  try {
+    entries.value = await listEntries(key())
+  } catch (e) {
+    if (!(e instanceof JournalLockedError)) throw e
+    entries.value = []
+    lock.lockNow()
+  }
 }
+
+// Locking hides everything at once; unlocking or removing the lock shows it again.
+watch(
+  () => lock.state.status,
+  (status) => {
+    editingId.value = null
+    confirmingDelete.value = null
+    if (status !== 'unknown') refresh()
+  },
+)
 
 onMounted(async () => {
   ensureLoaded()
+  await lock.refresh()
   await refresh()
   try {
     persisted.value = (await navigator.storage?.persisted?.()) ?? null
@@ -57,7 +96,7 @@ function say(message) {
 
 async function save() {
   if (!draft.value.trim()) return
-  await addEntry({ text: draft.value, mood: mood.value, promptId: draftPrompt.value?.id ?? null })
+  await addEntry({ text: draft.value, mood: mood.value, promptId: draftPrompt.value?.id ?? null }, Date.now(), key())
   draft.value = ''
   draftPrompt.value = null
   await refresh()
@@ -78,7 +117,7 @@ function startEdit(entry) {
 
 async function saveEdit() {
   if (!editText.value.trim()) return
-  await updateEntry(editingId.value, editText.value)
+  await updateEntry(editingId.value, editText.value, Date.now(), key())
   editingId.value = null
   await refresh()
   say(t('journal.saved'))
@@ -99,6 +138,10 @@ function exportJson() {
   downloadFile(exportFileName('json'), toJson(entries.value), 'application/json')
 }
 
+async function exportLocked() {
+  downloadFile(exportFileName('json', new Date(), { locked: true }), toLockedJson(await getLock(), await listSealed()), 'application/json')
+}
+
 function exportMarkdown() {
   const md = toMarkdown([...entries.value].reverse(), {
     title: t('journal.title'),
@@ -114,11 +157,37 @@ async function importFile(event) {
   event.target.value = ''
   if (!file) return
   try {
-    const result = await importEntries(parseExport(await file.text()))
-    await refresh()
-    say(t('data.imported', result))
+    const parsed = parseExport(await file.text())
+    if (parsed.lock) {
+      lockedFile.value = parsed
+      filePassphrase.value = ''
+      fileError.value = ''
+      return
+    }
+    await finishImport(parsed.entries)
   } catch {
     say(t('data.importFailed'))
+  }
+}
+
+async function finishImport(plainEntries) {
+  const result = await importEntries(plainEntries, key())
+  await refresh()
+  say(t('data.imported', result))
+}
+
+async function openLockedFile() {
+  fileBusy.value = true
+  fileError.value = ''
+  try {
+    const opened = await openSealedExport(lockedFile.value.lock, lockedFile.value.entries, filePassphrase.value)
+    lockedFile.value = null
+    filePassphrase.value = ''
+    await finishImport(opened)
+  } catch (e) {
+    fileError.value = e instanceof WrongPassphraseError ? t('data.wrongFile') : t('data.importFailed')
+  } finally {
+    fileBusy.value = false
   }
 }
 
@@ -131,7 +200,10 @@ async function wipe() {
     // nothing to clear
   }
   confirmingWipe.value = false
+  lockedFile.value = null
+  lock.reset()
   entries.value = []
+  storedCount.value = 0
   say(t('data.deleted'))
 }
 </script>
@@ -143,6 +215,9 @@ async function wipe() {
       <p class="muted">{{ t('journal.intro') }}</p>
     </header>
 
+    <JournalLock v-if="locked" @message="say" />
+
+    <template v-if="!locked">
     <WisdomCard offer-writing @write="writeWith" />
 
     <form class="write" @submit.prevent="save">
@@ -199,17 +274,35 @@ async function wipe() {
       </ol>
     </section>
 
+    <JournalLock @message="say" />
+    </template>
+
     <section class="panel data" aria-labelledby="data-title">
       <h2 id="data-title">{{ t('data.title') }}</h2>
       <p class="small muted" v-if="persisted !== undefined">
         {{ persisted === true ? t('data.persisted') : persisted === false ? t('data.notPersisted') : t('data.unknownPersisted') }}
       </p>
+      <p class="small muted" v-if="hasLock">{{ t('data.exportLockedHint') }}</p>
+      <p class="small muted" v-if="locked">{{ t('data.unlockToImport') }}</p>
       <div class="row wrap">
-        <button type="button" @click="exportJson" :disabled="!entries.length">{{ t('data.exportJson') }}</button>
-        <button type="button" @click="exportMarkdown" :disabled="!entries.length">{{ t('data.exportMarkdown') }}</button>
-        <button type="button" @click="fileInput.click()">{{ t('data.import') }}</button>
+        <button v-if="hasLock" type="button" @click="exportLocked" :disabled="!storedCount">{{ t('data.exportLocked') }}</button>
+        <button type="button" @click="exportJson" :disabled="locked || !entries.length">{{ t('data.exportJson') }}</button>
+        <button type="button" @click="exportMarkdown" :disabled="locked || !entries.length">{{ t('data.exportMarkdown') }}</button>
+        <button type="button" @click="fileInput.click()" :disabled="locked">{{ t('data.import') }}</button>
         <input ref="fileInput" type="file" :aria-label="t('data.import')" accept="application/json,.json" class="visually-hidden" tabindex="-1" @change="importFile" />
       </div>
+      <form v-if="lockedFile" class="locked-file" @submit.prevent="openLockedFile">
+        <label>
+          <span class="small">{{ t('data.lockedFile') }}</span>
+          <input type="password" v-model="filePassphrase" autocomplete="off" :aria-label="t('lock.passphrase')" :disabled="fileBusy" />
+        </label>
+        <p v-if="fileError" class="error small" role="alert">{{ fileError }}</p>
+        <p v-if="fileBusy" class="muted small" role="status">{{ t('lock.working') }}</p>
+        <div class="row wrap">
+          <button type="button" class="quiet" @click="lockedFile = null" :disabled="fileBusy">{{ t('journal.cancel') }}</button>
+          <button type="submit" class="primary" :disabled="fileBusy || !filePassphrase">{{ t('data.openFile') }}</button>
+        </div>
+      </form>
       <div class="wipe">
         <button v-if="!confirmingWipe" type="button" class="quiet small" @click="confirmingWipe = true">{{ t('data.deleteAll') }}</button>
         <div v-else class="confirm">
@@ -258,5 +351,15 @@ async function wipe() {
   overflow-wrap: anywhere;
 }
 .confirm { gap: 0.75rem; }
+.locked-file { display: grid; gap: 0.6rem; margin-top: 1rem; }
+.locked-file label { display: grid; gap: 0.4rem; }
+.locked-file input {
+  max-width: 26rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.error { color: var(--danger); margin: 0; }
 .wipe { margin-top: 1.25rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 </style>
