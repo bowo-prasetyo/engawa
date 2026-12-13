@@ -1,10 +1,10 @@
 # Engawa (縁側)
 
-A calm, decentralized sanctuary for unhurried human presence: a private journal, a silent tea house, and short one-to-one conversations between strangers. It runs entirely in the browser and is hosted as static files on GitHub Pages.
+A calm sanctuary for unhurried presence: a private journal with daily wisdom cards, a procedural soundscape, and a tea house where everyone who visits at the same hour breathes in the same rhythm, kept in step by the clock rather than by any connection. It runs entirely in the browser, stores everything on your device, and never connects visitors to each other.
 
 Engawa is not a crisis or counseling service.
 
-**Status:** Phase 1, the solo sanctuary: a private journal with daily wisdom cards and a procedural soundscape, working offline. Shared rooms come later.
+**Status:** Phase 1 (journal, cards, soundscape, support page, offline use) is live. Phase 2, the tea house's Shared Hours, is next. See the roadmap in the design document.
 
 ## Development
 

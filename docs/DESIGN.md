@@ -1,12 +1,12 @@
-# Software Design Document: *Engawa* (縁側): A Decentralized Sanctuary for Deep Presence
+# Software Design Document: *Engawa* (縁側): A Quiet Sanctuary for Unhurried Presence
 
 | | |
 |---|---|
-| **Document version** | 1.2 (open stranger chat replaced by circles; Tea House safeguards; legal review; see [Appendix B](#appendix-b-changes-from-v11)) |
-| **Status** | Draft for review |
+| **Document version** | 1.3 (solo-only: no connections between visitors; Shared Hours; see [Appendix C](#appendix-c-changes-from-v12)) |
+| **Status** | Phase 1 live; Phase 2 in design |
 | **License** | MPL-2.0 |
 | **Target hosting** | GitHub Pages (static, client-only) |
-| **Core stack** | Vue 3 (Composition API), Vue Router (hash mode), Vite, WebRTC via Trystero (Nostr signaling), Web Audio API, IndexedDB, Service Worker (PWA) |
+| **Core stack** | Vue 3 (Composition API), Vue Router (hash mode), Vite, Web Audio API, IndexedDB, Service Worker (PWA) |
 
 ---
 
@@ -26,48 +26,43 @@ These traditions are the project's **inspiration**, described in the README. Ins
 ### 1.2 Core Design Principles
 
 * **No servers we run, no data we keep.** No accounts, passwords, central database or analytics. Personal reflections never leave the device.
-* **Honest privacy.** We describe exactly what the network can and cannot see (§5). We never claim more protection than the architecture provides.
-* **Safety before reach.** The intended audience includes vulnerable people. Features that connect people ship only once their safety measures (§6) are in place and reviewed.
-* **Trust comes from real communities.** Engawa never matches strangers for conversation. Strangers may only sit together in silence (the Tea House); conversation happens in circles hosted by someone the members know offline (§3.4).
-* **Useful alone.** The app must be worthwhile with zero other people online.
-* **Unhurried pacing.** Intentional pauses, finite sessions and calm typography replace rapid-fire messaging.
-* **Low-pressure co-presence.** Nobody is forced to perform socially. Shared silence is as meaningful as conversation.
-* **Open-source extensibility.** Prompts, translations, crisis resources and the community directory are static JSON files that contributors extend through pull requests.
+* **No connections between visitors.** Engawa never links one visitor's browser to another's: no chat, no rooms, no presence. Togetherness comes from **shared time** (Shared Hours, §3.3) and from **real communities** (the Commons, §3.5). This keeps visitors safe and keeps Engawa simple enough for a solo, open-source maintainer to run responsibly (§6).
+* **Honest presence.** Engawa never pretends others are there. No fake visitor counts, no simulated people. It may say *"others may be breathing with you at this hour"*, because that is true and makes no claim it cannot check.
+* **Honest privacy.** We describe exactly what the network can and cannot see (§5).
+* **Useful alone.** Every feature works with nobody else online, and offline after the first visit.
+* **Unhurried pacing.** No streaks, notifications, badges or reminders that pull people back. Calm typography and slow transitions.
+* **Open-source extensibility.** Prompts, translations, crisis resources, the Commons and Shared Hours schedules are static JSON files that contributors extend through pull requests.
 
 ---
 
 ## 2. System Architecture
 
-Engawa is deployed as static files on GitHub Pages. We operate no servers. Peer discovery uses public third-party Nostr relays for WebRTC signaling only; after that, peers talk directly to each other (or through an optional TURN relay, §5.3).
+Engawa is deployed as static files on GitHub Pages. We operate no servers, and the app makes no network requests except to load its own files. After the first visit, the service worker serves everything from the device, so Engawa works offline.
 
 ### 2.1 High-Level Architecture
 
 ```
 +--------------------------------------------------------------------+
-|                         User's web browser                         |
+|                         Visitor's web browser                      |
 |                                                                    |
 |  +--------------------------------------------------------------+  |
 |  |          Vue 3 SPA + Vue Router (hash mode), built by Vite    |  |
-|  |  Threshold -> Journal / Tea House / Circle / Commons          |  |
+|  |  Threshold -> Journal / Tea House (Shared Hours) / Commons    |  |
 |  +--------------------------------------------------------------+  |
 |      |                 |                 |                |        |
 |      v                 v                 v                v        |
 |  +-----------+  +--------------+  +---------------+  +----------+  |
-|  | IndexedDB |  | Web Audio API|  | P2P service   |  | Service  |  |
-|  | (journal, |  | (procedural  |  | (Trystero,    |  | Worker   |  |
-|  |  settings)|  |  soundscape) |  |  circles,     |  | (offline |  |
-|  +-----------+  +--------------+  |  safety layer)|  |  cache)  |  |
-|                                   +---------------+  +----------+  |
-+-------------------------------------------|------------------------+
-                                            |
-              (1) signaling: encrypted SDP  |   (2) media/data: DTLS-encrypted
-                  offers/answers            |       WebRTC data channel
-                                            v
-     +-------------------------------+     +-------------------------------+
-     | Public Nostr relays           |     | Other peer's browser          |
-     | (third-party operated; may    |     | (direct, or via optional TURN |
-     |  log metadata such as IPs)    |     |  relay to hide IP addresses)  |
-     +-------------------------------+     +-------------------------------+
+|  | IndexedDB |  | Web Audio API|  | Device clock  |  | Service  |  |
+|  | (journal) |  | (procedural  |  | (Shared Hours |  | Worker   |  |
+|  |           |  |  soundscape) |  |  timing)      |  | (offline)|  |
+|  +-----------+  +--------------+  +---------------+  +----------+  |
++------------------------------------------|-------------------------+
+                                           |  first visit and updates only:
+                                           v  the app's own static files
+                            +-------------------------------+
+                            | GitHub Pages                  |
+                            | (keeps ordinary access logs)  |
+                            +-------------------------------+
 ```
 
 ### 2.2 Technology Stack
@@ -75,13 +70,14 @@ Engawa is deployed as static files on GitHub Pages. We operate no servers. Peer 
 | Concern | Choice | Notes |
 |---|---|---|
 | UI | Vue 3, Composition API, single-file components | |
-| Build | **Vite** | Decided: modules, SFCs, font subsetting and the PWA plugin all need a build step. Output is plain static files. |
-| Routing | Vue Router with `createWebHashHistory()` | Works on GitHub Pages without 404 tricks. Routes: `/#/`, `/#/journal`, `/#/teahouse`, `/#/circle`, `/#/commons`, `/#/support`, `/#/about`. |
-| P2P | Trystero (Nostr strategy) | Signaling only; SDP encrypted with a per-room password (§5.2). |
-| Audio | Web Audio API | Procedural rain, chimes and hearth: no audio downloads. Starts only after a user gesture (§3.1). |
+| Build | Vite | Output is plain static files. |
+| Routing | Vue Router with `createWebHashHistory()` | Works on GitHub Pages without 404 tricks. Routes: `/#/`, `/#/journal`, `/#/teahouse`, `/#/commons`, `/#/support`, `/#/about`. |
+| Time | Device clock (`Date.now()`) and `Intl` time zones | Shared Hours stay in step because they are computed from the time, not from messages (§4). |
+| Audio | Web Audio API | Procedural rain, chimes, hearth and the hour bell: no audio downloads. Starts only after a user gesture (§3.1). |
 | Storage | IndexedDB (via `idb`) | Journal entries; `navigator.storage.persist()` requested (§3.2). Non-sensitive preferences in `localStorage` so they load before first render; session lantern and mood in `sessionStorage`. |
-| Offline | Service worker (`vite-plugin-pwa`) | Phase 1 "offline mode" depends on this. |
-| Fonts | **Self-hosted, subsetted** | No Google Fonts CDN: it would send every visitor's IP to a third party (§8.2). |
+| Offline | Service worker (`vite-plugin-pwa`) | Precaches the whole app, fonts included. |
+| Fonts | Self-hosted, subsetted | No font CDN: it would send every visitor's IP to a third party (§8.2). |
+| Security | Content Security Policy via `<meta>` | `'self'` only, including `connect-src`: the browser itself refuses any connection to another origin (§6.3). |
 | Deploy | GitHub Actions → GitHub Pages | |
 
 ---
@@ -90,17 +86,18 @@ Engawa is deployed as static files on GitHub Pages. We operate no servers. Peer 
 
 ### 3.1 The Threshold (`/#/`): Emotional Check-In
 
-Visitors arrive at a calm entryway with a seasonal greeting and an honest view of the sanctuary's current state (for example, *"The tea house is quiet right now"*).
+Visitors arrive at a calm entryway with a time-of-day greeting.
 
-* **Ephemeral identity.** The browser creates a temporary *session lantern*: a warm hue and a poetic alias (*"Evening Rain"*, *"Quiet Cedar"*), kept in `sessionStorage` and discarded when the tab closes.
-* **Emotional weather.** The visitor chooses their state:
+* **Session lantern.** The browser creates a temporary lantern, a warm hue and a poetic name (*"Evening Rain"*, *"Quiet Cedar"*), kept in `sessionStorage` and discarded when the tab closes. It is only for the visitor; it is never shown to anyone else.
+* **Emotional weather.** The visitor may choose their state:
   * *"Carrying a heavy week"*
   * *"Quietly grateful"*
-  * *"Just want to sit in silence with someone"*
+  * *"Just want to sit in silence"*
   * *"Open to a gentle conversation"*
-* **Mood stays private.** The chosen mood is kept only in this tab. It is never sent to anyone and never used for seating or matching (§6).
-* **Path choice.** Engawa offers the **Journal** (always available) and the **Silent Tea House**. A **Circle** appears only for visitors who have an invitation (§3.4). When nobody else is present, Engawa says so plainly and offers the solo space instead of an empty room. Choosing *"Carrying a heavy week"* also brings the "Need support now?" link gently forward.
-* **First gesture starts audio.** Browsers allow audio only after user interaction. The "step inside" action on the Threshold is that gesture, and it initializes the `AudioContext`.
+
+  The mood stays in this tab and is saved with journal entries written in it. Choosing *"Carrying a heavy week"* brings the "Need support now?" link gently forward. Choosing *"Open to a gentle conversation"* points to the Commons, where real-world gatherings are listed.
+* **Path choice.** The **Journal**, the **Tea House** (with its next lit hour shown in the visitor's local time) and, once it exists, the **Commons**.
+* **First gesture starts audio.** Browsers allow audio only after user interaction; "Step inside" is that gesture.
 * **Always visible:** a small, calm *"Need support now?"* link to the crisis resources page (§6.1).
 
 ### 3.2 The Solo Sanctuary & Personal Journal (`/#/journal`)
@@ -110,65 +107,43 @@ Engawa's foundation. It works fully offline with nobody else online.
 * Private reflections stored only in local IndexedDB, written alongside the ambient soundscape and a daily wisdom card.
 * **Export** to JSON and Markdown so visitors own their reflections. **Import** from the JSON export.
 * **Persistence:** call `navigator.storage.persist()` on first save. If the browser refuses, show a gentle note recommending regular export.
-* **Optional passphrase lock** (later in Phase 1 or Phase 2): entries encrypted with AES-GCM using a key derived from the passphrase (PBKDF2 or Argon2 via WebCrypto/WASM), for people who share a device. A lost passphrase cannot be recovered; the UI states this clearly.
+* **Optional passphrase lock** (Phase 3): entries encrypted with AES-GCM using a key derived from the passphrase (PBKDF2 or Argon2 via WebCrypto/WASM), for people who share a device. A lost passphrase cannot be recovered; the UI states this clearly.
 * **Delete everything:** one control that wipes all local Engawa data.
 
-### 3.3 The Silent Tea House (`/#/teahouse`): Ambient Co-Presence
+### 3.3 The Tea House (`/#/teahouse`): Shared Hours
 
-For visitors who feel isolated, socially exhausted or hesitant to speak.
+A quiet room for sitting in silence, kept in step with everyone else who visits at the same time, without any connection between them.
 
-* **Visual hearth.** A minimal canvas of softly pulsing light orbs, one per connected person. A text alternative announces, for example, *"Four others are sitting with you"* to screen readers.
-* **No speech.** There is no text box. The only interactions are gestures from a fixed set:
-  * *Pouring tea*: a gentle ripple and warm chime for everyone present.
-  * *Deep breath*: a shared, slow breathing guide.
-* **Anonymous orbs.** An orb shows only a warm hue. No lantern name, mood, language or anything else about a person is sent to others.
-* **Rooms are "tables."** Every visitor connects to every other one (full mesh), which degrades past roughly 20–30 people. A table holds at most **12** people. The app seats people: visitors cannot choose, name or share a table (§6.2).
-* **Gathering hours.** Besides being open at any time, the Tea House advertises a few **lit hours** (for example 21:00–23:00 JST and 20:00–22:00 WIB) so the few early users have a real chance of finding each other.
-* **Before entering:** the disclosure in §5.4 is shown every visit, together with the "Need support now?" link.
-* **Procedural soundscape** (§3.6).
+**The idea.** At set **lit hours** each evening, everyone who opens the Tea House sees the same slow breathing guide, in the same rhythm, and the same card of the evening, and hears the same bell, because all of it is computed from the clock (§4). Nobody's browser talks to anybody else's. The page says honestly: *"During the lit hour, others may be breathing with you."*
 
-The safety measures specific to the Tea House are in §6.2. Because it carries no free text, the Tea House is low-risk and ships first.
+**In the room**
+* **The hearth.** A single warm glow that grows and settles with the breath. No orbs, no counts, nothing that suggests who is present.
+* **Breathing guide.** A gentle cycle: breathe in for 4 seconds, hold for 2, breathe out for 6 (12 seconds), labeled in words as well as shown. Everyone's cycle starts on the same 12-second boundary of UTC time.
+* **Card of the evening.** One wisdom card per lit hour, the same for everyone in that lit hour (§4.2). Visitors may draw another card for themselves.
+* **The hour bell.** If sound is on, a soft bowl tone rings at the start of the lit hour and every 20 minutes during it, at the same moment for everyone.
+* **Pour a cup.** A small, private ritual: a pouring sound and a ripple, for yourself or for someone you are thinking of. It is not sent anywhere.
+* **Soundscape** (§3.6) continues underneath.
 
-### 3.4 The Circle Veranda (`/#/circle`): Conversation Among People Who Know Each Other
+**Lit hours**
+* Defined in `/data/hours.json` (§7.2), each in its own time zone, and shown in the visitor's local time. Starting schedule (open question, §11): **21:00–22:00 Japan time** and **21:00–22:00 western Indonesia time** every day.
+* Outside lit hours the room is still open, with the same breathing guide, and shows *"The tea house rests. The next lit hour begins at 19:00 your time (21:00 in Japan)."*
+* **Add to calendar:** an optional `.ics` file generated in the browser for a chosen lit hour, so visitors can remember it without Engawa sending reminders.
 
-> **Changed in v1.2.** Earlier versions planned an open 1-on-1 Veranda that paired anonymous strangers. That is **no longer planned**: §6 explains why. Conversation in Engawa happens only in *circles*: small, invitation-only groups that already share a real-world community, hosted by a known person.
+**What it never does:** show other visitors, count them, send or receive anything, or nudge people to come back.
 
-**Who it is for.** A community diner (*kodomo shokudo* volunteers, for example), a school counselor's group, a temple, mosque or church group, a neighborhood association or an NPO that wants a gentle place for its own members to talk between real-world meetings.
+### 3.4 Conversation
 
-**Roles**
-* **Keeper:** a person the members know in real life, usually acting for an organization. The keeper creates the circle, opens each sitting and is present for all of it.
-* **Guests:** members who received an invitation from the keeper through the group's own offline channels.
+Engawa does not host conversation between visitors. Earlier versions designed a connected Tea House and invitation-only "circles"; they are no longer planned for this project because linking visitors together raises legal and safety obligations that a solo, open-source maintainer cannot meet responsibly (§6.4). A summary of those designs is kept in Appendix D for anyone who later revisits them with an organization, legal advice and a safety reviewer behind them.
 
-**How it works**
-* **Creating a circle.** In the app, the keeper creates a circle. Their browser generates a signing key pair (ECDSA P-256 via WebCrypto; the private key stays in the keeper's IndexedDB with an encrypted backup export) and a random 128-bit circle secret.
-* **Inviting.** The invitation is a link or QR code of the form `…/#/circle/join?c=<secret>&k=<keeper public key>`. Everything after `#` stays in the browser and is never sent to GitHub. Keepers share it only in person or through the group's existing channels. **Circles are never listed, searched or suggested inside Engawa.**
-* **Sittings.** A circle is open only during a *sitting* that the keeper starts while present. The keeper's browser sends a signed "sitting open" message with a time window. Guests' browsers verify the signature against the key in their invitation and refuse to show anything without it. Outside sittings, guests see: *"The circle is resting. Your keeper will open the next sitting."*
-* **Size.** At most 8 people including the keeper.
-* **Everyone hears everything.** There are no private messages and no 1-on-1 side conversations. Every message goes to everyone present, including the keeper, the way talk on a real veranda can be heard by everyone sitting on it.
-* **Unhurried pacing.** The keeper sets the sitting length (20–60 minutes), shown as an incense stick rather than a countdown. No typing indicators, read receipts, emoji or stickers. Plain text only, never auto-linked, at most 1,000 characters per message, with a soft rate limit.
-* **Wisdom cards.** Anyone may draw a card from `prompts.json` for the whole circle.
-* **Farewell.** When the sitting ends, connections close and nothing is stored. Each person may leave one closing lantern from a fixed list (*"Thank you for sitting with me"*, *"Peace be with you"*, *"Otsukaresama"*).
-
-**Keeper tools** (all signed, so guests' browsers can trust them): see who is present (lantern names only); ask someone to step out (every browser disconnects that person for the rest of the sitting); end the sitting; rotate the invitation (a new secret; old links stop working for future sittings).
-
-**Guest tools:** step back into the garden at any time, hide a message, and *"Let the keeper know"*: a fixed, wordless signal shown only to the keeper (*"Someone would like you to check in"*).
-
-**Trust.** Engawa cannot know who runs a circle. Two measures help guests judge:
-* **Listed circles.** An organization can list a circle in the Commons (§3.5) through a pull request: its name, its official website, and the fingerprint of the keeper's public key, which the organization also publishes on its own website. Maintainers check both before merging. Guests joining a listed circle see *"Listed in the Commons by <organization>"*.
-* **Unlisted circles** show, before joining: *"Engawa doesn't know who runs this circle. Only join circles run by people you know in real life."*
-
-**Age.** Adult circles only in the first release (self-declared at joining). Youth circles are not supported until a separate safeguarding review (§6.7) approves a design for them.
-
-Full safeguards for circles are in §6.3.
+For visitors who want conversation and company, Engawa points to **real communities** through the Commons (§3.5).
 
 ### 3.5 The Neighborhood Commons (`/#/commons`): Bridging to Real Life
 
-A static, community-curated directory, loaded from `/data/commons.json`, of welcoming real-world places: community diners, volunteer cleanups, quiet public gardens, tea gatherings.
+A static, community-curated directory, loaded from `/data/commons.json`, of welcoming real-world places: community diners, volunteer cleanups, quiet public gardens, tea gatherings. This is where Engawa sends people who want conversation and company: to real communities, rather than hosting conversation itself (§3.4).
 
 * **Non-commercial, public venues only.** Entries list public meeting places and organizer contact pages, never private addresses or individuals' contacts.
 * **Child safety.** Places primarily serving children (for example *kodomo shokudo*) are listed only through the organizing body's public page, without schedules showing when children are present. Reviewers check this.
 * **Freshness.** Every entry has `last_verified`. Entries not re-verified within 12 months are shown as *"may be out of date"*, and after 18 months are hidden pending review.
-* **Listed circles.** Organizations that keep a circle (§3.4) can be listed with their official website and the keeper key fingerprint they publish there. The listing never includes an invitation link.
 * **Contribution:** pull request with a template and review checklist (§9.2).
 
 ### 3.6 Procedural Soundscape
@@ -177,29 +152,27 @@ Synthesized with the Web Audio API: rain on wooden eaves (filtered noise with ra
 
 ---
 
-## 4. P2P Design
+## 4. Time & Synchronization
 
-### 4.1 Rooms and Signaling
+Shared Hours keep many visitors in step with no network at all. Everything is a pure function of the current time.
 
-* Trystero with the Nostr strategy, a pinned list of several public relays, and a fallback list.
-* Trystero's `password` option encrypts connection details (SDP) on the relays.
-* **Tea House tables.** Room names are `engawa/teahouse/<n>`, where the app chooses `n`: it joins table 1 and moves to the next table when it sees 12 people. Because the app is open source, anyone can join a table and the password is effectively public. That is acceptable only because tables carry nothing but the fixed gestures (§6.2).
-* **Circle rooms.** The room name is a hash of the circle secret, and the secret is the password, so relays see neither the circle's identity nor its connection details.
+### 4.1 Breathing and Bells
 
-### 4.2 Circle Sittings and Keeper Signatures
+* **Breath phase:** `phase = (Date.now() mod 12000) / 12000`. Inhale for the first third, hold for the next sixth, exhale for the rest. Because every device uses the same UTC epoch, everyone's breath lines up.
+* **Bells:** at the start of each lit hour and every 20 minutes after, computed from the lit hour's start in its own time zone.
+* **Clock accuracy:** phones and computers set their clocks from the network and are usually within a second of each other; a breathing cycle of 12 seconds hides small differences. If a device's clock is far off, that visitor is simply out of step. Nothing breaks and nothing is claimed.
+* **Battery:** animations use `requestAnimationFrame` and stop when the tab is hidden; the timer for bells is recalculated on return rather than kept running.
 
-Everything that controls a circle is signed by the keeper, so a circle works without any server and without trusting relays:
+### 4.2 The Card of the Evening
 
-1. The invitation carries the circle secret and the keeper's public key (§3.4).
-2. To start a sitting, the keeper's browser sends `{ type: "sitting", opensAt, closesAt, sittingId }` signed with the keeper's private key. It resends it every few seconds while the keeper is present.
-3. Guests' browsers accept a sitting only if the signature verifies against the invitation key and the current time is inside the window. If no valid keeper message arrives for 60 seconds (the keeper left or lost connection), the sitting pauses for everyone.
-4. Keeper actions (`remove`, `end`, `rotate`) are also signed and include the `sittingId`, so they cannot be replayed in a later sitting.
-5. Messages from peers are accepted only during a valid sitting and only in the schema of §7.2. Unsigned control messages are ignored.
-6. If a keeper loses their key, they create a new circle and send a new invitation.
+* Each lit hour has an identifier: its start time in UTC (for example `2026-12-13T12:00Z` for 21:00 in Japan).
+* The card is `prompts[hash(identifier) mod prompts.length]`, using the same FNV-1a hash as the daily card, so everyone in that lit hour sees the same card regardless of time zone.
+* Outside lit hours the room shows the daily card (§3.2).
 
-### 4.3 Connection Failure
+### 4.3 Time Zones
 
-Without a relay server, roughly 10–20 % of WebRTC connections fail on strict networks (symmetric NAT, some mobile carriers). The UI handles this calmly: *"We couldn't reach each other this time. The garden is still here."*, then offers to try again or go to the journal. If TURN is enabled (§5.3), failures drop substantially.
+* Lit hours are stored with an IANA time zone (`Asia/Tokyo`, `Asia/Jakarta`) and converted with `Intl.DateTimeFormat`, so daylight-saving changes elsewhere are handled correctly.
+* The page always shows times in the visitor's own time zone and names the original (*"21:00 in Japan, 19:00 your time"*).
 
 ---
 
@@ -207,114 +180,64 @@ Without a relay server, roughly 10–20 % of WebRTC connections fail on strict n
 
 ### 5.1 What stays private
 
-* Journal entries, settings and moods never leave the device. **Moods are never sent to anyone, in any room.**
-* We run no servers, store no data and use no analytics, cookies or third-party scripts.
-* Tea House gestures and circle messages travel in WebRTC data channels, encrypted in transit with DTLS.
-* Nothing from P2P sessions is written to storage; it lives in memory until the session ends.
+* Journal entries, moods, settings and everything done in the Tea House stay on the device. Nothing is sent anywhere.
+* Engawa runs no servers and uses no analytics, cookies or third-party scripts.
+* The Content Security Policy allows connections only to Engawa's own site, so even a bug could not send data elsewhere (§6.3).
 
 ### 5.2 What others can see
 
 | Who | Can see |
 |---|---|
-| **Others at your Tea House table** | Your **IP address** (exchanged during connection setup unless TURN relay-only mode is used), which reveals your approximate location and network. Your orb's hue and the gestures you send. Nothing else. |
-| **Others in your circle** | Your IP address (same caveat), your lantern name and what you write during the sitting. |
-| **Public Nostr relay operators** | That someone is connecting to an Engawa room, your IP address, and timing. Tea House table names are public; circle room names are hashed. Relays are third-party services and **may keep logs**. |
-| **GitHub (Pages host)** | Ordinary web server access logs when the site is loaded. Invitation secrets are never sent to GitHub because they are after `#` in the link. |
+| **GitHub (Pages host)** | Ordinary web server access logs (IP address, time, pages and files requested) when the site's files are loaded: on the first visit and when the app updates. Not what anyone writes or does in the app. |
+| **Sites you choose to open** | Links on the Support page and in the Commons open other organizations' websites, which have their own privacy practices. Engawa sends them nothing; `no-referrer` hides which page you came from. |
+| **Other visitors** | Nothing. Engawa never connects visitors to each other. |
+| **Anyone with your device** | Your journal, unless a passphrase is set (Phase 3, §10). |
 
-Engawa cannot stop someone from screenshotting or copying what is shown on their screen.
-
-### 5.3 IP Exposure and the Optional TURN Relay
-
-Direct WebRTC reveals IP addresses to the peer. The only robust mitigation is to force all traffic through a TURN relay (`iceTransportPolicy: "relay"`), so peers see only the relay's address. That requires a TURN server, which is the one piece of infrastructure Engawa might run.
-
-* **Tea House (Phase 2): disclose and consent.** No relay. The disclosure in §5.4 is shown before every visit.
-* **Circles (Phase 3): decide before building** (tracked in §11). Members of a circle usually know each other offline, which lowers the stakes, but a relay-only option is still worth considering. Costs and credential handling (short-lived credentials cannot be minted without a backend; static credentials in a public bundle can be abused) must be resolved first.
-
-### 5.4 Required Disclosure Text (draft)
-
-Tea House:
-
-> *Before you sit down:* Engawa connects your browser directly to the others at your table. They can't see who you are or anything you write, because nothing can be written here. But their browsers can see your internet address, which can reveal your rough location. If that worries you, the journal is always here.
-
-Circles:
-
-> *Before you join:* Engawa connects your browser directly to the others in this circle. They can see your internet address, which can reveal your rough location, and anyone present could copy what is said. Engawa keeps no record. Please don't share contact details or where you live, even with people you know.
+Engawa cannot protect against software or people that already have access to your device.
 
 ---
 
-## 6. Safety & Moderation by Design
+## 6. Safety by Design
 
-The audience includes people who are isolated, distressed or young. Without a server, Engawa cannot moderate conversations, take reports or ban anyone; safety must come from what the design makes impossible, from clear information and from local controls.
-
-**Why there is no open chat between strangers.** Grooming usually follows a pattern: gain trust, isolate, move the person to another platform, escalate. Anonymous, one-to-one chat between strangers, some of them in distress, is the setting that pattern needs. Ephemeral identities protect abusers as well as victims. A 20-minute limit doesn't stop contact details being exchanged, keyword filters are easy to bypass, self-declared age checks are easy to lie on, and two people in crisis can deepen each other's distress with nobody there to help. Services that offer safe peer support rely on trained listeners, moderators and reporting, which Engawa cannot provide without servers and staff. So Engawa:
-
-* **never matches strangers for conversation**, in private or in public;
-* **never uses mood for matching or seating.** Someone who chooses *"Carrying a heavy week"* must not become findable by people looking for vulnerable visitors;
-* allows **conversation only inside circles** (§3.4), where trust comes from real-world relationships and a known keeper is present.
+The audience includes people who are isolated, distressed or young. Engawa keeps them safe mainly through what it does not do: it never connects visitors to each other, so there is nobody in the app who can contact, pressure or harm them.
 
 ### 6.1 Crisis Resources
 
 * A **"Need support now?"** link on every screen opens `/#/support`, which lists crisis and mental-health services for the visitor's locale and language from `/data/support.json`.
 * Seed locales: **Japan** (Inochi no Denwa, Yorisoi Hotline), **Indonesia** (the Ministry of Health mental-health line, 119 extension 8), and an international directory for everyone else.
 * Each entry has `last_verified` and a source URL. No number is published until a maintainer has checked it against the official source; stale entries fail CI (§9.3).
-* Engawa states plainly, on the Threshold, before the Tea House and circles, and in the README: **Engawa is not a crisis or counseling service.**
-* In circles, if an outgoing message matches distress patterns (§6.4), the sender, and only the sender, sees a gentle, dismissible card pointing to `/#/support`. Nothing is blocked or reported.
+* Engawa states plainly, on the Threshold, in the Tea House and in the README: **Engawa is not a crisis or counseling service.**
 
-### 6.2 Tea House Safeguards
+### 6.2 Gentle Content
 
-* **Nothing to say, nothing to leak.** No text, names, moods, languages, profiles or pictures are sent. Peers can only send `{ type: "gesture", gesture }` with one of the fixed gestures (§7.2). Any other message, an unknown field or an oversized message makes the receiving browser disconnect that peer for the rest of the visit.
-* **No meeting points.** Tables are assigned by the app and cannot be chosen, named, linked to or shared, so the Tea House cannot be used to arrange a meeting with a specific person.
-* **Gesture limits.** Each peer may send at most one gesture every 5 seconds. Receiving browsers enforce this and drop the excess.
-* **Muting.** Mute a single orb or all gestures, at any time. Muting is invisible to others.
-* **Quiet leaving.** Leaving is one tap and is not announced; an orb simply fades.
-* **Disclosure every visit** (§5.4) and the "Need support now?" link inside the Tea House.
-* **Known limit.** One person can open several tabs to take up seats at a table. With nothing to send but gestures, the harm is small; the 12-seat cap bounds it.
+* **Shared Hours make no claims of presence** beyond the honest *"others may be breathing with you"* (§1.2).
+* **No engagement mechanics:** no streaks, reminders, notifications, badges or counts of how often someone visits.
+* **Prompts never demand disclosure of trauma** (§9.1), and the card of the evening is drawn from the same reviewed set.
+* **Breathing guide:** slow and optional, with a note that visitors can breathe however feels comfortable and stop at any time.
 
-### 6.3 Circle Safeguards
+### 6.3 Structural Constraints
 
-* **Invitation only, never discoverable** (§3.4). Circles have no public directory inside the app; listed circles in the Commons point to the organization, not to an invitation link.
-* **Keeper present for every sitting**, enforced by signatures (§4.2). No keeper, no conversation.
-* **No private channels.** Every message is seen by everyone present, including the keeper.
-* **Keeper tools:** see who is present, ask someone to step out, end the sitting, rotate the invitation.
-* **Guest tools:** step back at any time (the others see only *"<lantern> has stepped back into the garden"*, the same as a normal departure), hide a message, and the wordless *"Let the keeper know"* signal.
-* **Trust signals:** "Listed in the Commons" for vetted circles; a clear warning for unlisted ones.
-* **Keeper guide.** A short guide, reviewed as part of §6.7, covers: who should keep a circle, sharing invitations safely, rotating them when someone leaves the group, what to do when someone is in distress (including local crisis lines), and that keepers must not collect members' personal details through Engawa.
-* **Known limits.** A forwarded invitation lets an outsider in until the keeper notices and removes them or rotates the invitation. A bad actor could create their own circle; the unlisted warning and the Commons listing are the defenses. Anyone present can copy what is said.
+* **No connections between visitors**, enforced by the Content Security Policy: `connect-src 'self'`. Adding any networking would require changing the policy, which is visible in review.
+* **Automated check:** a browser test records every request the app makes and fails if any goes to another origin.
+* **No persistent identifiers.** The lantern lives in one tab; nothing identifies a visitor across visits.
+* **No user-generated content leaves the device.**
 
-### 6.4 Client-Side Text Shield (circles)
+### 6.4 Legal Position
 
-A local pattern filter, honest about its limits (it is easy to bypass), used to **slow down rather than silently delete**:
+The maintainers are not lawyers, and this is not legal advice. Engawa is a static website that collects no personal data and lets no visitors communicate. Most of the legal questions identified in v1.2 came from connecting visitors: telecommunications rules, registration of electronic system operators, child-protection rules for communication services, and laws on services that introduce people to strangers (v1.2 §6.6; summarized in Appendix D). Without visitor connections, those questions largely fall away, though this has not been confirmed by a lawyer.
 
-* **Incoming** messages matching abuse, sexual-content or contact-solicitation patterns (phone numbers, social handles, "DM me", messaging-app names) are **blurred**, with *"This message may be unkind. Show anyway?"*. The reader decides.
-* **Outgoing** messages containing contact details trigger a gentle reminder before sending: *"Sharing contact details isn't recommended here."* The sender may still send.
-* **Distress** patterns are **never blocked** in either direction; they trigger only the sender-side support card (§6.1). Blocking someone describing their own pain would cause harm.
-* Pattern lists live in `/data/shield/{lang}.json` and are reviewed through pull requests.
+Remaining responsibilities:
 
-### 6.5 Structural Constraints
+* **Accuracy of crisis information**, kept by the six-month verification rule (§9.3).
+* **Licenses:** MPL-2.0 for the code; SIL Open Font License 1.1 for the bundled font, shipped with it.
+* **GitHub's Terms of Service** for hosting.
+* **Commons content:** only organizations' public information, with their public page as the source.
 
-* **No stranger matching** of any kind, and no use of mood for matching or seating.
-* **No media, no links, no rich text.** Fixed gestures in the Tea House; plain text in circles; all user text rendered as text nodes.
-* **No persistent identifiers.** Peer IDs and lanterns regenerate per browser session; only a keeper's signing key persists, on the keeper's own device.
-* **Rate limits** on messages and gestures, enforced by receivers.
-* **Adults only in circles** for the first release (§3.4).
-* **Strict Content Security Policy** (via `<meta>`): no inline scripts, no third-party origins other than the configured Nostr relays and optional TURN server.
+If connected features are ever reconsidered, the v1.2 legal questions apply again and must be answered first.
 
-### 6.6 Legal and Regulatory Review
+### 6.5 Review
 
-Engawa's maintainers are not lawyers. The points below are **questions to take to a lawyer, not conclusions**. Each must be answered before the phase it affects launches.
-
-| Topic | Question | Affects |
-|---|---|---|
-| **Japan: 出会い系サイト規制法** (Act on Regulation of Soliciting Children by Using Opposite Sex Introducing Service on Internet) | Services that help people seeking relationships with others contact each other by message must notify the Prefectural Public Safety Commission and confirm users are not under 18. Depending on how it is used, an open stranger-matching chat could fall within it, which is one reason open matching was dropped. Are invitation-only circles clearly outside it? | Phase 3 |
-| **Japan: 電気通信事業法** (Telecommunications Business Act) | Intermediating others' communications can require notification. Engawa's code runs in visitors' browsers and data flows peer-to-peer or through third-party relays. Does publishing this software make the maintainers an operator? | Phase 2, Phase 3 |
-| **Indonesia: PSE registration** (private-scope electronic system operators, Permenkominfo 5/2020 and amendments) | Does an open-source app hosted on GitHub Pages, with no servers, need to register to be used in Indonesia? | Phase 2, Phase 3 |
-| **Indonesia: child protection in electronic systems** (Government Regulation 17/2025, "PP Tunas") | What obligations apply to a service that minors might use, even with adults-only circles? | Phase 2, Phase 3 |
-| **Personal data** (Japan APPI; Indonesia Law 27/2022 on Personal Data Protection) | Engawa collects no personal data centrally. Do keepers or listed organizations take on duties for what members share in a circle? | Phase 3 |
-| **Hosting** (GitHub Terms of Service) | Any restrictions on hosting a peer-to-peer communication app on GitHub Pages? | Phase 2 |
-
-### 6.7 Independent Safety Review
-
-Before any Phase 3 code is written, at least one person with professional mental-health or safeguarding experience, from outside the core team, reviews the circle design (§3.4, §4.2, §6.3), the keeper guide and the disclosure texts. Their findings are recorded in this document. The Tea House (Phase 2) is also reviewed before launch, but its review is not a prerequisite for building it.
+Before Engawa is shared widely, someone with mental-health experience is asked to read the Support page, the Threshold mood replies and the Shared Hours wording. This is recommended, not a gate on building.
 
 ---
 
@@ -325,71 +248,63 @@ Before any Phase 3 code is written, at least one person with professional mental
 ```text
 engawa/
 ├── index.html
-├── vite.config.js                # base path for GitHub Pages, PWA plugin
+├── vite.config.js                # relative base, CSP, PWA plugin
 ├── package.json
 ├── public/
-│   ├── fonts/                    # self-hosted, subsetted fonts
+│   ├── icon.svg, icon-*.png
 │   └── data/
 │       ├── prompts.json          # wisdom cards (en, ja, id)
-│       ├── commons.json          # community directory
-│       ├── support.json          # crisis resources by locale
-│       └── shield/               # text-shield patterns per language
+│       ├── hours.json            # Shared Hours schedule (Phase 2)
+│       ├── commons.json          # community directory (Phase 4)
+│       └── support.json          # crisis resources by locale
 ├── src/
-│   ├── main.js                   # app + router bootstrap
-│   ├── router.js                 # hash-mode routes
-│   ├── styles/sanctuary.css      # theme variables, motion, layout
+│   ├── main.js, App.vue, router.js
+│   ├── styles/sanctuary.css
+│   ├── assets/fonts/             # subsetted Shippori Mincho + OFL.txt
 │   ├── i18n/                     # UI strings (en, ja, id)
+│   ├── composables/              # sound, theme, session, prompts
 │   ├── services/
-│   │   ├── audio.js              # procedural soundscape
-│   │   ├── storage.js            # IndexedDB wrapper, export/import, persist
-│   │   ├── crypto.js             # optional journal passphrase (Phase 1b/2)
-│   │   ├── p2p.js                # Trystero rooms, message schemas, rate limits (Phase 2+)
-│   │   ├── teahouse.js           # table seating and gestures (Phase 2)
-│   │   ├── circles.js            # keeper keys, invitations, signed sittings (Phase 3)
-│   │   └── shield.js             # text shield (Phase 3)
-│   ├── components/               # Lantern, IncenseTimer, WisdomCard, SupportLink...
-│   └── views/
-│       ├── ThresholdView.vue
-│       ├── JournalView.vue
-│       ├── TeaHouseView.vue
-│       ├── CircleView.vue
-│       ├── CommonsView.vue
-│       ├── SupportView.vue
-│       └── AboutView.vue         # philosophy, privacy model, licenses
-├── scripts/validate-data.js      # schema + freshness checks for /data
-├── docs/DESIGN.md                # this document
-├── .github/
-│   ├── workflows/deploy.yml      # build + deploy to GitHub Pages
-│   ├── workflows/validate.yml    # lint, tests, data validation
-│   └── PULL_REQUEST_TEMPLATE/    # templates for prompts, commons, support entries
-└── README.md
+│   │   ├── audio.js              # procedural soundscape (+ hour bell)
+│   │   ├── storage.js            # IndexedDB journal
+│   │   ├── exporter.js           # JSON / Markdown export and import
+│   │   ├── prompts.js            # daily card, card of the evening
+│   │   ├── hours.js              # lit hours, breath phase, bells, .ics (Phase 2)
+│   │   ├── crypto.js             # journal passphrase (Phase 3)
+│   │   ├── lantern.js, settings.js, support.js
+│   ├── components/
+│   └── views/                    # Threshold, Journal, TeaHouse, Commons, Support, About
+├── scripts/
+│   ├── validate-data.js          # schema + freshness checks for /data
+│   └── subset-fonts.py           # rebuild the font subset
+├── tests/
+├── docs/DESIGN.md, docs/PHASE1.md
+└── .github/workflows/            # validate.yml, deploy.yml
 ```
 
-### 7.2 Ephemeral P2P Messages (in memory only)
-
-All messages are validated against a schema on receipt. In the Tea House, anything that is not a valid gesture disconnects the sender (§6.2); in circles, invalid messages are dropped.
-
-**Tea House** (the only message type; `gesture` is `pour-tea` or `breath`):
+### 7.2 Shared Hours Schedule (`/data/hours.json`)
 
 ```json
-{ "v": 1, "type": "gesture", "gesture": "pour-tea" }
+[
+  {
+    "id": "jp-evening",
+    "timeZone": "Asia/Tokyo",
+    "start": "21:00",
+    "durationMinutes": 60,
+    "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+    "label": { "en": "Evening in Japan", "ja": "日本の夜", "id": "Malam di Jepang" }
+  },
+  {
+    "id": "id-evening",
+    "timeZone": "Asia/Jakarta",
+    "start": "21:00",
+    "durationMinutes": 60,
+    "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+    "label": { "en": "Evening in western Indonesia", "ja": "インドネシア西部の夜", "id": "Malam di Indonesia bagian barat" }
+  }
+]
 ```
 
-**Circles:**
-
-```json
-{ "v": 1, "type": "hello", "lantern": { "alias": "Autumn Mist", "hue": 34 } }
-```
-
-```json
-{ "v": 1, "type": "message", "text": "Today I walked past the river without checking my phone.", "sentAt": 1797142020000 }
-```
-
-```json
-{ "v": 1, "type": "sitting", "sittingId": "b3f1…", "opensAt": 1797142000000, "closesAt": 1797143800000, "sig": "<keeper ECDSA signature, base64>" }
-```
-
-The lantern is sent once when joining a sitting. `sentAt` is display-only and never trusted for timing. Keeper control messages (`sitting`, `remove`, `end`, `rotate`) carry the keeper's signature over all other fields (§4.2). Moods never appear in any message.
+Validation: unique ids, a valid IANA time zone, `HH:MM` start, duration 15–120 minutes, at least one day, labels in all three languages.
 
 ### 7.3 Wisdom Prompts (`/data/prompts.json`)
 
@@ -498,81 +413,55 @@ Prompts and greetings are universal and non-religious. Prompts must be gentle, o
 ### 9.2 Pull Request Templates & Review Checklists
 
 * **Prompts / translations:** all three languages present or explicitly marked pending; reviewed by a fluent speaker.
+* **Shared Hours:** a time that suits the region's evening; labels in all three languages.
 * **Commons:** public, non-commercial venue; organizer's public page as source; no private addresses or individuals' contacts; child-serving venues follow §3.5; `last_verified` set.
-* **Listed circles:** the organization's official website states that it keeps the circle and shows the same keeper key fingerprint as the pull request; no invitation link in the listing; adult circle only (§3.4); two-maintainer review.
-* **Support resources:** official source URL; number checked against it; `last_verified` set; two-maintainer review.
-* **Shield patterns:** reviewed for false positives on distress language.
+* **Support resources:** official source URL; every number checked against it; `last_verified` set. Reviewed by the maintainer, and by a second person whenever one is available.
 
 ### 9.3 Automated Validation
 
-`scripts/validate-data.js` runs in CI: JSON schema checks, required languages, URL format, and freshness warnings (support entries older than 6 months fail the build; commons older than 12 months warn).
+`scripts/validate-data.js` runs in CI: JSON schema checks, required languages, URL format, digits-only dial numbers, and freshness (support entries older than 6 months fail the build; commons entries older than 12 months warn). Tests also check that every UI string, card and helpline name is covered by the font subset.
 
 ---
 
 ## 10. Implementation Roadmap
 
-Each phase is releasable on its own. A phase ships only when its exit criteria are met.
+Each phase is releasable on its own and ships only when its exit criteria are met.
 
-### Phase 1 — Solo Sanctuary & Offline Mode
-* Vite + Vue 3 + Vue Router (hash mode); GitHub Actions deploy to Pages.
-* Washi/sumi theme, self-hosted fonts, reduced-motion support, i18n scaffold (en/ja/id).
-* Threshold (mood check-in, lantern, audio unlock), procedural soundscape.
-* IndexedDB journal with export/import, `storage.persist()`, delete-all.
-* Daily wisdom card from `prompts.json`.
-* Support page and "Need support now?" link with **verified** seed data; About page with the privacy model.
-* Service worker for offline use; data validation in CI.
-* **Exit criteria:** works fully offline after first visit; no third-party network requests; Lighthouse accessibility ≥ 95.
+### Phase 1 — Solo Sanctuary & Offline Mode ✅ (live)
+* Threshold, journal with export/import, wisdom cards, procedural soundscape, Support and About pages, English/Japanese/Indonesian, day/night themes, offline use, strict CSP, CI and Pages deployment. Details in [PHASE1.md](PHASE1.md).
 
-### Phase 1b — Journal Passphrase (optional)
-* AES-GCM encryption of journal entries with a passphrase-derived key; clear unrecoverability warning.
+### Phase 2 — The Tea House: Shared Hours
+* `hours.json` with validation; `hours.js` for lit hours, breath phase, bells, card of the evening and `.ics` export.
+* Tea House view: hearth glow, breathing guide with words, card of the evening, private "pour a cup", hour bell in the soundscape.
+* Threshold shows the next lit hour; remove the "veranda" and "later season" wording from the app; the "conversation" mood points to the Commons (or, until it exists, says so gently).
+* Accessibility: the breathing guide works with reduced motion (text and gentle opacity instead of scaling) and with screen readers (phase announced only when the visitor turns that on).
+* **Exit criteria:** two browsers in different time zones show the same breath phase and card during a lit hour (automated test with a fixed clock); daylight-saving and day-boundary cases covered by unit tests; no requests to other origins (automated); offline works; accessibility checks pass.
 
-### Phase 2 — Silent Tea House
-* **Before launch:** answers to the Phase 2 legal questions (§6.6) and a safety review of the Tea House (§6.7).
-* Trystero integration, pinned relay list, schema-validated messages, receiver-enforced rate limits.
-* Orb visualizer with text alternative, pour-tea and breath gestures.
-* Tea House safeguards (§6.2): anonymous orbs (hue only), app-assigned tables that can't be chosen or shared, disconnect on any non-gesture message, per-orb and global mute, unannounced leaving.
-* Tables of ≤ 12, gathering hours, honest empty state.
-* Disclosure before every visit (§5.4) and the "Need support now?" link inside the room.
-* **Exit criteria:** tested with 12 peers across desktop and mobile; a peer sending invalid or flooding messages is disconnected by the others (automated test); no mood, name or language leaves the browser (automated test of outgoing messages); graceful connection-failure state; CSP updated for the relays only.
+### Phase 3 — Journal Passphrase
+* Optional AES-GCM encryption of journal entries with a key derived from a passphrase (PBKDF2 via WebCrypto); clear warning that a lost passphrase cannot be recovered; export of encrypted and decrypted forms.
 
-### Phase 3 — Circle Veranda (pilot)
-* **Prerequisites, all recorded in this document before any code is written:**
-  * independent safety review of the circle design, keeper guide and disclosures (§6.7);
-  * legal advice on the Phase 3 questions (§6.6);
-  * TURN decision for circles (§5.3);
-  * a pilot partner: one real organization willing to keep a circle and give feedback.
-* Keeper key creation and encrypted backup; invitations as link and QR; signed sittings, removal, end and invitation rotation (§4.2) with tests for forged, replayed and expired messages.
-* Circle room: shared plain-text conversation for up to 8, incense timer, wisdom cards, closing lanterns.
-* Guest tools, text shield with distress → support card (§6.4), unlisted-circle warning, Commons listing of circles.
-* Keeper guide in English, Japanese and Indonesian.
-* **Exit criteria:** a pilot of at least four sittings with the partner organization; their feedback and the reviewer's sign-off recorded here; shield false-positive review on distress samples in all three languages.
-
-### Phase 3b — Card Exchange (optional, later)
-* A more structured circle format: everyone answers the same wisdom card, with short replies and fixed responses (*"Thank you for sharing"*, *"That sounds heavy"*). Considered only after the pilot, if keepers ask for it.
-
-### Phase 4 — Localization & Commons
-* Commons directory with freshness handling and child-safety rules.
+### Phase 4 — Commons & Localization
+* Commons directory with freshness handling and child-safety rules; first entries contributed by people who know the places.
 * Contribution templates, review checklists, translator guide.
 
 ### Not planned
-* **Open 1-on-1 or group chat between strangers.** Removed in v1.2; see §6 for the reasons. Reconsidering it would require human moderation and a full legal review.
+* **Any connection between visitors**: chat, rooms, presence, connected Tea House, circles. See §3.4 and §6.4. Reconsidering it would need an organization, legal advice and an independent safety reviewer first.
 
 ---
 
 ## 11. Open Questions
 
-1. **Relay list (Phase 2):** which Nostr relays to pin, and how to rotate them if one disappears or starts refusing traffic.
-2. **Gathering hours (Phase 2):** which time slots to start with, and whether to show them in each visitor's time zone.
-3. **Legal advice (Phases 2 and 3):** who will answer the questions in §6.6, and for which countries.
-4. **Safety reviewer (Phases 2 and 3):** who will do the independent review in §6.7?
-5. **Pilot partner (Phase 3):** which organization will keep the first circle?
-6. **TURN relay (Phase 3):** disclose-and-consent only for circles, or fund and operate a relay? If a relay, how are credentials protected without a backend?
-7. **Youth circles:** should they ever exist, and under what safeguards? Not before a separate review.
-8. **Support data ownership:** who checks crisis resources in each locale every six months?
+1. **Lit hours:** are 21:00–22:00 Japan time and 21:00–22:00 western Indonesia time the right starting schedule? Add others (central and eastern Indonesia, mornings)?
+2. **Translation reviewers:** who can review the Japanese and Indonesian text and cards?
+3. **Support data:** who re-checks crisis resources every six months?
+4. **Commons:** which places should be the first entries, and who can vouch for them?
+5. **Wording review:** who with mental-health experience could read the support and Shared Hours wording before Engawa is shared widely (§6.5)?
 
 ---
 
 ## Appendix A: Changes from v1.0
+
+*Section numbers in this table refer to v1.1 of the document (see git history).*
 
 | Area | v1.0 | v1.1 |
 |---|---|---|
@@ -594,6 +483,8 @@ Each phase is releasable on its own. A phase ships only when its exit criteria a
 
 ## Appendix B: Changes from v1.1
 
+*Section numbers in this table refer to v1.2 of the document (see git history).*
+
 | Area | v1.1 | v1.2 |
 |---|---|---|
 | Conversation | Open 1-on-1 Veranda pairing anonymous strangers | **Removed.** Circle Veranda: invitation-only groups of up to 8 with a known keeper present, no private messages (§3.4) |
@@ -608,3 +499,28 @@ Each phase is releasable on its own. A phase ships only when its exit criteria a
 | Commons | Places | Plus listed circles with keeper key fingerprints (§3.5) |
 | Roadmap | Phase 3: 20-minute Veranda | Phase 3: Circle Veranda pilot with prerequisites; Phase 3b card exchange; "Not planned" section (§10) |
 | Open questions | Five | Eight, ordered by phase (§11) |
+
+## Appendix C: Changes from v1.2
+
+| Area | v1.2 | v1.3 |
+|---|---|---|
+| Scope | Connected Tea House (Phase 2) and Circle Veranda (Phase 3) | **No connections between visitors.** Both moved to Appendix D as deferred designs |
+| Principles | "Trust comes from real communities" | "No connections between visitors" and "Honest presence" (§1.2) |
+| Tea House | Gesture-only rooms over WebRTC | **Shared Hours:** clock-synchronized breathing guide, bell and card of the evening; no network (§3.3, §4) |
+| Architecture | WebRTC, Trystero, Nostr relays, optional TURN | Static files only; CSP `connect-src 'self'` (§2, §6.3) |
+| Privacy model | Peers and relays could see IP addresses | Only GitHub Pages access logs; no other parties (§5) |
+| Safety | Tea House and circle safeguards, text shield, keeper tools | Safety through having no visitor connections; gentle content rules (§6) |
+| Legal | Table of questions for legal advice | Short legal position: static site, no data, no visitor communication (§6.4) |
+| Data | P2P message schemas | `hours.json` schema (§7.2) |
+| Roadmap | Phase 2 Tea House, Phase 3 circles pilot | Phase 2 Shared Hours, Phase 3 journal passphrase, Phase 4 Commons (§10) |
+| Review | Independent safety review gating Phase 3 | Recommended wording review before wide sharing (§6.5) |
+| Reviews of contributed data | Two-maintainer review | Maintainer review, plus a second person when available (solo project) |
+
+## Appendix D: Deferred Designs for Connected Features
+
+Versions 1.1 and 1.2 designed features that connect visitors. They are **not planned** (§3.4, §6.4) and are summarized here only so the thinking is not lost. The full text is in [v1.2 of this document](https://github.com/bowo-prasetyo/engawa/blob/26f912d/docs/DESIGN.md).
+
+* **Connected Tea House:** gesture-only rooms of up to 12 over WebRTC (Trystero with Nostr signaling), with anonymous orbs, app-assigned tables, disconnection on any non-gesture message and receiver-enforced rate limits.
+* **Circle Veranda:** invitation-only groups of up to 8 inside real-world organizations, hosted by a known keeper whose presence and controls are enforced by ECDSA signatures; no private messages; trust through Commons listings.
+* **Why they were set aside:** connecting visitors exposes their IP addresses to each other, cannot be moderated without servers and staff, and raises legal questions in Japan (出会い系サイト規制法, 電気通信事業法) and Indonesia (PSE registration, PP 17/2025 on child protection), as well as personal-data questions. Each needs legal advice, an independent safety review and an organization able to take responsibility.
+* **Open 1-on-1 chat between strangers** was rejected outright in v1.2 for safety reasons.

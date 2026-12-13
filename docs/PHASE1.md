@@ -22,7 +22,7 @@ Included, per DESIGN.md §10 Phase 1:
 | Offline use (service worker) | `vite-plugin-pwa` in `vite.config.js` |
 | Data validation, tests, build and deploy in CI | `scripts/validate-data.js`, `tests/`, `.github/workflows/` |
 
-Not included: the journal passphrase (Phase 1b) and anything peer-to-peer. On the Threshold the Tea House and Veranda appear as "opening in a later season" and cannot be selected.
+Not included: the journal passphrase (Phase 1b at the time; Phase 3 since design v1.3) and anything peer-to-peer. On the Threshold the Tea House and Veranda appear as "opening in a later season" and cannot be selected. Design v1.3 dropped all connections between visitors; Phase 2 replaces this wording.
 
 ## Decisions
 
