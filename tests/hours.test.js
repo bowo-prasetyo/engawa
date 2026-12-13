@@ -11,6 +11,7 @@ import {
   nextLitHour,
   occurrences,
   occurrenceId,
+  originZones,
   toIcs,
   zonedTimeToUtc,
 } from '../src/services/hours.js'
@@ -83,6 +84,20 @@ describe('lit hours', () => {
     expect(local(winter, 'America/Los_Angeles')).toBe(18)
     expect(local(winter, 'America/Mexico_City')).toBe(20)
     expect(local(winter, 'America/Sao_Paulo')).toBe(23)
+  })
+
+  it('names UTC-anchored hours by reference cities, with daylight saving applied', () => {
+    const americas = hours.find((h) => h.id === 'americas-evening')
+    const zones = originZones(americas).map((r) => r.timeZone)
+    expect(zones).toEqual(['America/New_York', 'America/Los_Angeles', 'America/Sao_Paulo'])
+    const clock = (ms, timeZone) => new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' }).format(ms)
+    const winter = occurrences(americas, at('2026-12-13T00:00Z'), at('2026-12-14T00:00Z'))[0].start
+    const summer = occurrences(americas, at('2026-07-13T00:00Z'), at('2026-07-14T00:00Z'))[0].start
+    expect(zones.map((z) => clock(winter, z))).toEqual(['21:00', '18:00', '23:00'])
+    expect(zones.map((z) => clock(summer, z))).toEqual(['22:00', '19:00', '23:00'])
+    expect(originZones(hours.find((h) => h.id === 'world')).map((r) => r.name.en)).toEqual(['London', 'Lagos', 'Nairobi'])
+    // Hours anchored to a city keep their own zone and place.
+    expect(originZones(hours.find((h) => h.id === 'jp-evening'))).toEqual([{ timeZone: 'Asia/Tokyo', name: { en: 'Japan', ja: '日本', id: 'Jepang' } }])
   })
 
   it('keeps local wall time through daylight saving changes', () => {
@@ -185,12 +200,17 @@ describe('hours.json validation', () => {
       entry({ id: 'c', durationMinutes: 240 }),
       entry({ id: 'd', days: ['monday'] }),
       entry({ id: 'e', place: { en: 'E' } }),
+      entry({ id: 'f', references: [{ timeZone: 'Nowhere/City', name: { en: 'X' } }] }),
+      entry({ id: 'g', references: [] }),
     ]).join('\n')
     expect(errors).toMatch(/timeZone/)
     expect(errors).toMatch(/HH:MM/)
     expect(errors).toMatch(/durationMinutes/)
     expect(errors).toMatch(/days/)
     expect(errors).toMatch(/place\.ja/)
+    expect(errors).toMatch(/references\[0\]\.timeZone/)
+    expect(errors).toMatch(/references\[0\]\.name\.ja/)
+    expect(errors).toMatch(/\(g\): references must list 1 to 4 reference cities/)
   })
 
   it('rejects overlapping lit hours, even only in summer', () => {

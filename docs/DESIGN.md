@@ -135,6 +135,8 @@ A quiet room for sitting in silence, kept in step with everyone else who visits 
   | **Evening in the Americas** | 02:00–03:00 UTC | 02:00–03:00 | The Americas (in winter: New York 21:00, Chicago and Mexico City 20:00, Los Angeles 18:00, São Paulo 23:00; an hour later where daylight saving applies) |
 
   The World hour and the Americas hour are anchored to UTC rather than a city, so they are neutral, are exact in calendar files, and do not shift with daylight saving. The Americas span several time zones, so no single city's 21:00 suits everyone; 02:00 UTC is evening from the east coast of North America to Brazil, and late afternoon on the Pacific coast. It falls on the previous evening's local date in the Americas (02:00 UTC on Monday is Sunday evening there). The four hours do not overlap.
+
+  Few visitors think in UTC, so these two hours are named by **reference cities** rather than by "UTC": the page shows, for example, *"9:00 PM in New York · 6:00 PM in Los Angeles · 11:00 PM in São Paulo"* and *"8:00 PM in London · 9:00 PM in Lagos · 11:00 PM in Nairobi"*. Each city's time is computed by the browser, so it follows that city's daylight saving (New York reads 10:00 PM in summer) with nothing to maintain.
 * Outside lit hours the room is still open, with the same breathing guide, and shows *"The tea house rests. The next lit hour begins at 19:00 your time (21:00 in Japan)."*
 * **Add to calendar:** an optional `.ics` file generated in the browser for a chosen lit hour, so visitors can remember it without Engawa sending reminders.
 
@@ -181,7 +183,7 @@ Shared Hours keep many visitors in step with no network at all. Everything is a 
 ### 4.3 Time Zones
 
 * Lit hours are stored with an IANA time zone (`Asia/Tokyo`, `Asia/Jakarta`, or `UTC` for the World hour and the Americas hour) and converted with `Intl.DateTimeFormat`, so daylight-saving changes elsewhere are handled correctly.
-* The page always shows times in the visitor's own time zone and names the original (*"21:00 in Japan, 19:00 your time"*).
+* The page always shows times in the visitor's own time zone first, then where the lit hour belongs (*"19:00–20:00 your time · 21:00 in Japan"*). A lit hour anchored to UTC lists its reference cities instead (§7.2).
 
 ---
 
@@ -301,7 +303,12 @@ engawa/
     "durationMinutes": 60,
     "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     "label": { "en": "Evening in the Americas", "ja": "南北アメリカの夜", "id": "Malam di Benua Amerika" },
-    "place": { "en": "UTC", "ja": "協定世界時（UTC）", "id": "UTC" }
+    "place": { "en": "UTC", "ja": "協定世界時（UTC）", "id": "UTC" },
+    "references": [
+      { "timeZone": "America/New_York", "name": { "en": "New York", "ja": "ニューヨーク", "id": "New York" } },
+      { "timeZone": "America/Los_Angeles", "name": { "en": "Los Angeles", "ja": "ロサンゼルス", "id": "Los Angeles" } },
+      { "timeZone": "America/Sao_Paulo", "name": { "en": "São Paulo", "ja": "サンパウロ", "id": "Sao Paulo" } }
+    ]
   },
   {
     "id": "jp-evening",
@@ -328,14 +335,19 @@ engawa/
     "durationMinutes": 60,
     "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     "label": { "en": "World hour", "ja": "世界の時間", "id": "Jam dunia" },
-    "place": { "en": "UTC", "ja": "協定世界時（UTC）", "id": "UTC" }
+    "place": { "en": "UTC", "ja": "協定世界時（UTC）", "id": "UTC" },
+    "references": [
+      { "timeZone": "Europe/London", "name": { "en": "London", "ja": "ロンドン", "id": "London" } },
+      { "timeZone": "Africa/Lagos", "name": { "en": "Lagos", "ja": "ラゴス", "id": "Lagos" } },
+      { "timeZone": "Africa/Nairobi", "name": { "en": "Nairobi", "ja": "ナイロビ", "id": "Nairobi" } }
+    ]
   }
 ]
 ```
 
-`label` names the lit hour; `place` names where its time belongs, for lines such as *"21:00 in Japan"*.
+`label` names the lit hour; `place` names where its time belongs, for lines such as *"21:00 in Japan"*. The optional `references` (one to four cities, each an IANA time zone and a name in every language) replace `place` on the page; use them for hours anchored to UTC, which few visitors read easily.
 
-Validation: unique ids, a valid IANA time zone, `HH:MM` start, duration 15–120 minutes, at least one day (each listed once), `label` and `place` in all three languages, and no two lit hours overlapping (checked in UTC over a winter and a summer fortnight, so overlaps that only happen during daylight saving are caught).
+Validation: unique ids, a valid IANA time zone, `HH:MM` start, duration 15–120 minutes, at least one day (each listed once), `label` and `place` in all three languages, valid `references` if present, and no two lit hours overlapping (checked in UTC over a winter and a summer fortnight, so overlaps that only happen during daylight saving are caught).
 
 ### 7.3 Wisdom Prompts (`/data/prompts.json`)
 
