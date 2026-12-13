@@ -7,7 +7,7 @@ const entries = [
 
 describe('export and import', () => {
   it('round-trips through JSON', () => {
-    expect(parseExport(toJson(entries))).toEqual(entries)
+    expect(parseExport(toJson(entries))).toEqual({ entries, lock: null })
   })
 
   it('rejects files that are not Engawa exports', () => {
