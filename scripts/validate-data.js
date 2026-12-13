@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { WEEKDAYS, findOverlaps, isValidTimeZone } from '../src/services/hours.js'
+import { KINDS, STALE_AFTER_MONTHS, HIDE_AFTER_MONTHS, monthsSince } from '../src/services/commons.js'
 
 export const LANGUAGES = ['en', 'ja', 'id']
 export const SUPPORT_MAX_AGE_DAYS = 183
@@ -115,6 +116,53 @@ export function validateHours(hours) {
   return errors
 }
 
+// Only these fields may appear in a commons entry: no addresses, phone
+// numbers, e-mail addresses or names of individuals (design §3.5).
+const COMMONS_FIELDS = new Set([
+  'id', 'name', 'kind', 'city', 'country', 'url', 'description', 'languages', 'schedule',
+  'non_commercial', 'serves_children', 'last_verified',
+])
+const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/
+const PHONE = /\+?\d[\d\s()-]{7,}\d/
+
+export function validateCommons(entries, today = new Date()) {
+  const errors = []
+  const warnings = []
+  if (!Array.isArray(entries)) return { errors: ['commons.json: must be an array'], warnings }
+  checkIds(entries, 'commons.json', errors)
+  entries.forEach((e, i) => {
+    const where = `commons.json[${i}] (${e?.id})`
+    for (const key of Object.keys(e ?? {})) {
+      if (!COMMONS_FIELDS.has(key)) errors.push(`${where}: "${key}" is not allowed; list only the organizer's public page, never addresses or personal contacts`)
+    }
+    if (!isNonEmpty(e.name?.en)) errors.push(`${where}: name.en is required`)
+    if (!isNonEmpty(e.city?.en)) errors.push(`${where}: city.en is required`)
+    if (!isNonEmpty(e.description?.en)) errors.push(`${where}: description.en is required`)
+    for (const lang of LANGUAGES) {
+      if (e.description?.[lang] != null && e.description[lang].length > 300) errors.push(`${where}: description.${lang} is longer than 300 characters`)
+    }
+    if (!KINDS.includes(e.kind)) errors.push(`${where}: kind must be one of ${KINDS.join(', ')}`)
+    if (!/^[A-Z]{2}$/.test(e.country ?? '')) errors.push(`${where}: country must be an ISO 3166 code such as JP`)
+    if (!isHttpsUrl(e.url)) errors.push(`${where}: url must be the organizer's public https page`)
+    if (e.languages != null && (!Array.isArray(e.languages) || !e.languages.every((l) => /^[a-z]{2,3}$/.test(l)))) errors.push(`${where}: languages must be language codes such as "ja"`)
+    if (e.non_commercial !== true) errors.push(`${where}: only non-commercial places can be listed (non_commercial: true)`)
+    if (typeof e.serves_children !== 'boolean') errors.push(`${where}: serves_children must be true or false`)
+    if (e.serves_children === true && e.schedule != null) errors.push(`${where}: places that mainly serve children must not show a schedule`)
+    if (e.schedule != null && !isNonEmpty(e.schedule?.en)) errors.push(`${where}: schedule must be an object with at least an "en" text`)
+    const texts = [e.name, e.city, e.description, e.schedule].flatMap((f) => (f && typeof f === 'object' ? Object.values(f) : []))
+    if (texts.some((t) => EMAIL.test(t) || PHONE.test(t))) errors.push(`${where}: remove e-mail addresses and phone numbers; link to the organizer's page instead`)
+    if (!isIsoDate(e.last_verified)) {
+      errors.push(`${where}: last_verified (YYYY-MM-DD) is required`)
+    } else {
+      const months = monthsSince(e.last_verified, today)
+      if (months < 0 || new Date(e.last_verified) - today > 86_400_000) errors.push(`${where}: last_verified is in the future`)
+      else if (months >= HIDE_AFTER_MONTHS) warnings.push(`${where}: last checked ${months} months ago; hidden in the app until re-checked`)
+      else if (months >= STALE_AFTER_MONTHS) warnings.push(`${where}: last checked ${months} months ago; shown as "may be out of date"`)
+    }
+  })
+  return { errors, warnings }
+}
+
 function main() {
   const dataDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data')
   const read = (name) => JSON.parse(readFileSync(join(dataDir, name), 'utf8'))
@@ -122,6 +170,9 @@ function main() {
   const support = validateSupport(read('support.json'))
   errors.push(...support.errors)
   for (const w of support.warnings) console.warn(`warning: ${w}`)
+  const commons = validateCommons(read('commons.json'))
+  errors.push(...commons.errors)
+  for (const w of commons.warnings) console.warn(`warning: ${w}`)
   if (errors.length) {
     for (const e of errors) console.error(`error: ${e}`)
     process.exit(1)

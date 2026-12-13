@@ -1,0 +1,30 @@
+name: Helpline correction or addition
+description: Report a wrong or missing crisis or support line
+title: "Helpline: "
+labels: ["support"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **If you need help right now, please call your local emergency number or a helpline. This form is not monitored around the clock.**
+
+        Helplines are checked against the organization's official page before they are shown.
+  - type: input
+    id: name
+    attributes:
+      label: Helpline name and country
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official page that confirms the details (https)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong or missing?
+      description: Numbers, hours and languages exactly as the official page states them.
+    validations:
+      required: true

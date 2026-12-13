@@ -18,6 +18,7 @@ const themeLabel = { auto: 'settings.themeAuto', day: 'settings.themeDay', night
     <nav :aria-label="t('nav.main')" class="nav">
       <RouterLink to="/journal">{{ t('nav.journal') }}</RouterLink>
       <RouterLink to="/teahouse">{{ t('nav.teahouse') }}</RouterLink>
+      <RouterLink to="/commons">{{ t('nav.commons') }}</RouterLink>
       <RouterLink to="/about">{{ t('nav.about') }}</RouterLink>
       <RouterLink to="/support" class="support">{{ t('nav.support') }}</RouterLink>
     </nav>

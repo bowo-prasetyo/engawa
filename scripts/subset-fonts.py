@@ -33,6 +33,7 @@ def text_sources():
     yield ROOT / "public" / "data" / "prompts.json"
     yield ROOT / "public" / "data" / "support.json"  # helpline names are headings
     yield ROOT / "public" / "data" / "hours.json"  # lit-hour labels are headings
+    yield ROOT / "public" / "data" / "commons.json"  # place names are headings
 
 
 def characters():

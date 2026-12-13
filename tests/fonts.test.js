@@ -11,10 +11,11 @@ function strings(node) {
 }
 
 describe('self-hosted font subset', () => {
-  it('covers every character in the UI strings, wisdom cards, helpline names and lit hours', () => {
+  it('covers every character in the UI strings, wisdom cards, helpline names, lit hours and places', () => {
     const prompts = JSON.parse(readFileSync('public/data/prompts.json', 'utf8'))
     const support = JSON.parse(readFileSync('public/data/support.json', 'utf8'))
     const hours = JSON.parse(readFileSync('public/data/hours.json', 'utf8'))
+    const commons = JSON.parse(readFileSync('public/data/commons.json', 'utf8'))
     const text = [
       ...strings(messages),
       ...prompts.flatMap((p) => Object.values(p.text)),
@@ -24,6 +25,7 @@ describe('self-hosted font subset', () => {
         ...Object.values(h.place),
         ...(h.references ?? []).flatMap((r) => Object.values(r.name)),
       ]),
+      ...commons.flatMap((c) => Object.values(c.name)),
     ].join('')
     const missing = [...new Set(text)].filter((c) => !/\s/.test(c) && !available.has(c))
     expect(missing.join(''), 'Run `npm run fonts` to rebuild the font subset').toBe('')
