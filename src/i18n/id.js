@@ -1,5 +1,11 @@
 export default {
-  meta: { languageName: 'Bahasa Indonesia' },
+  meta: {
+    languageName: 'Bahasa Indonesia',
+    // Shown in search results and link previews: title up to ~60 characters, description up to ~160.
+    title: 'Engawa 縁側 · Jurnal pribadi dan rumah teh yang tenang',
+    description: 'Jurnal pribadi, suasana suara yang lembut, dan rumah teh yang hening. Tanpa akun, tanpa pelacakan: semuanya tetap di browser ini.',
+    noscript: 'Engawa memerlukan JavaScript untuk menyimpan jurnalmu di perangkat ini.',
+  },
   brand: { name: 'Engawa', tagline: 'Beranda yang tenang di antara ruang batinmu dan taman.' },
   nav: { threshold: 'Ambang', journal: 'Jurnal', teahouse: 'Rumah teh', commons: 'Ruang bersama', about: 'Tentang', support: 'Butuh bantuan sekarang?', main: 'Utama' },
   settings: {

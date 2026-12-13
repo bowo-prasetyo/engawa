@@ -3,6 +3,16 @@ import './styles/sanctuary.css'
 import App from './App.vue'
 import { createAppRouter } from './router.js'
 import { applyDocumentLang } from './i18n/index.js'
+import { appRoot, pageLocale } from './i18n/pages.js'
 
 applyDocumentLang()
 createApp(App).use(createAppRouter()).mount('#app')
+
+// Offline support. The service worker lives at the app root and covers every
+// language's page, including ./ja/ and ./id/, which are one folder down.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  addEventListener('load', () => {
+    const root = appRoot(location.href, pageLocale())
+    navigator.serviceWorker.register(new URL('sw.js', root), { scope: root.pathname })
+  })
+}
