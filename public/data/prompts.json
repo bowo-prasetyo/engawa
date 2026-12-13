@@ -1,0 +1,110 @@
+[
+  {
+    "id": "wabi-01",
+    "theme": "stillness",
+    "text": {
+      "en": "When did you last feel completely unhurried, even for five minutes?",
+      "ja": "ほんの5分でも、時間を忘れて心が静かになったのはいつですか？",
+      "id": "Kapan terakhir kali kamu merasa benar-benar tenang tanpa tergesa-gesa, meski hanya lima menit?"
+    }
+  },
+  {
+    "id": "kind-01",
+    "theme": "kindness",
+    "text": {
+      "en": "What small kindness stayed with you longer than you expected?",
+      "ja": "思っていたより長く心に残った、小さな親切は何ですか？",
+      "id": "Kebaikan kecil apa yang tinggal di hatimu lebih lama dari yang kamu kira?"
+    }
+  },
+  {
+    "id": "season-01",
+    "theme": "seasons",
+    "text": {
+      "en": "What is the season doing outside your window today?",
+      "ja": "今日、窓の外では季節がどんな表情を見せていますか？",
+      "id": "Apa yang sedang dilakukan musim di luar jendelamu hari ini?"
+    }
+  },
+  {
+    "id": "rest-01",
+    "theme": "rest",
+    "text": {
+      "en": "What would it feel like to put one worry down, just for tonight?",
+      "ja": "今夜だけ、心配ごとをひとつ下ろしてみたら、どんな気持ちになるでしょう？",
+      "id": "Bagaimana rasanya meletakkan satu kekhawatiran, hanya untuk malam ini?"
+    }
+  },
+  {
+    "id": "senses-01",
+    "theme": "stillness",
+    "text": {
+      "en": "Name three sounds you can hear right now. Which one is the quietest?",
+      "ja": "今聞こえる音を三つ挙げてみてください。いちばん静かな音はどれですか？",
+      "id": "Sebutkan tiga suara yang bisa kamu dengar sekarang. Mana yang paling pelan?"
+    }
+  },
+  {
+    "id": "memory-01",
+    "theme": "memory",
+    "text": {
+      "en": "Is there a place from your childhood that still feels safe when you remember it?",
+      "ja": "思い出すと今でも安心できる、子どもの頃の場所はありますか？",
+      "id": "Adakah tempat dari masa kecilmu yang masih terasa aman saat kamu mengingatnya?"
+    }
+  },
+  {
+    "id": "gratitude-01",
+    "theme": "gratitude",
+    "text": {
+      "en": "Who made your day a little easier without knowing it?",
+      "ja": "知らず知らずのうちに、あなたの一日を少し楽にしてくれたのは誰でしょう？",
+      "id": "Siapa yang membuat harimu sedikit lebih ringan tanpa mereka sadari?"
+    }
+  },
+  {
+    "id": "self-01",
+    "theme": "gentleness",
+    "text": {
+      "en": "What would you say to a friend who was carrying what you are carrying?",
+      "ja": "あなたと同じものを抱えている友だちがいたら、どんな言葉をかけますか？",
+      "id": "Apa yang akan kamu katakan kepada seorang teman yang memikul beban yang sama denganmu?"
+    }
+  },
+  {
+    "id": "ma-01",
+    "theme": "stillness",
+    "text": {
+      "en": "Where in your day is there a little empty space? What does it hold?",
+      "ja": "一日のなかに、少しだけ空いている時間はありますか？そこには何がありますか？",
+      "id": "Di bagian mana dari harimu ada sedikit ruang kosong? Apa yang ada di dalamnya?"
+    }
+  },
+  {
+    "id": "ichigo-01",
+    "theme": "encounter",
+    "text": {
+      "en": "Think of a brief encounter with a stranger that you still remember. What made it stay?",
+      "ja": "今も覚えている、見知らぬ人とのささやかな出会いを思い出してみてください。なぜ心に残ったのでしょう？",
+      "id": "Ingatlah pertemuan singkat dengan orang asing yang masih kamu kenang. Apa yang membuatnya membekas?"
+    }
+  },
+  {
+    "id": "hands-01",
+    "theme": "practice",
+    "text": {
+      "en": "What is something you like doing slowly, with your hands?",
+      "ja": "手を使って、ゆっくりするのが好きなことは何ですか？",
+      "id": "Apa yang kamu suka lakukan dengan perlahan, menggunakan tanganmu?"
+    }
+  },
+  {
+    "id": "light-01",
+    "theme": "hope",
+    "text": {
+      "en": "What is one small light you are looking forward to this week?",
+      "ja": "今週、楽しみにしている小さな灯りはありますか？",
+      "id": "Apa satu cahaya kecil yang kamu nantikan minggu ini?"
+    }
+  }
+]

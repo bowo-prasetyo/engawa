@@ -1,0 +1,50 @@
+[
+  {
+    "id": "intl-findahelpline",
+    "country": "INTL",
+    "languages": ["en"],
+    "name": { "en": "Find A Helpline (international directory)" },
+    "contact": { "phone": null, "web": "https://findahelpline.com/" },
+    "hours": null,
+    "source": null,
+    "last_verified": null,
+    "verified": false,
+    "notes": "Candidate. A maintainer must confirm the operator, URL and coverage before setting verified to true."
+  },
+  {
+    "id": "jp-inochi-no-denwa",
+    "country": "JP",
+    "languages": ["ja"],
+    "name": { "en": "Inochi no Denwa", "ja": "いのちの電話" },
+    "contact": { "phone": null, "web": null },
+    "hours": null,
+    "source": null,
+    "last_verified": null,
+    "verified": false,
+    "notes": "Candidate. Fill in phone, website, hours and official source, then set verified to true."
+  },
+  {
+    "id": "jp-yorisoi-hotline",
+    "country": "JP",
+    "languages": ["ja"],
+    "name": { "en": "Yorisoi Hotline", "ja": "よりそいホットライン" },
+    "contact": { "phone": null, "web": null },
+    "hours": null,
+    "source": null,
+    "last_verified": null,
+    "verified": false,
+    "notes": "Candidate. Fill in phone, website, hours and official source, then set verified to true."
+  },
+  {
+    "id": "id-kemenkes-mental-health",
+    "country": "ID",
+    "languages": ["id"],
+    "name": { "en": "Ministry of Health mental-health line", "id": "Layanan kesehatan jiwa Kementerian Kesehatan" },
+    "contact": { "phone": null, "web": null },
+    "hours": null,
+    "source": null,
+    "last_verified": null,
+    "verified": false,
+    "notes": "Candidate. Fill in phone, website, hours and official source, then set verified to true."
+  }
+]
