@@ -462,7 +462,7 @@ With a passphrase lock (§5.3), entries are stored sealed, and the lock record l
 ### 8.1 Visual
 
 * **Palette:** warm *washi* off-white (`#F7F4EB`) for day; deep *sumi* charcoal (`#1A1B1E`) with lantern amber (*andon*, `#E09F5A`) for night. By day the accent is *soga* brown (`#8C5320`), amber deepened for AA contrast; *koke* moss marks the garden (the Commons). Follows `prefers-color-scheme` with a manual toggle. All text pairs meet WCAG AA on both backgrounds.
-* **Identity:** the mark is an eave, a lit lantern and the veranda floor, with *ma* between them. Logo, palette, favicon and icons are specified in [BRAND.md](BRAND.md).
+* **Identity:** the mark is the corner of a house seen from the garden (an eave, lit shoji for the inner room, the veranda's post and floor), with *ma* between them and no circles, so it cannot be mistaken for a national flag. Logo, palette, favicon and icons are specified in [BRAND.md](BRAND.md).
 * **Motion:** slow cubic-bezier transitions (800–1500 ms) evoking lantern light and breathing; no pop-ups or red badges.
 
 ### 8.2 Typography
