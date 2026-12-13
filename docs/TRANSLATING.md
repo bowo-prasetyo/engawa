@@ -34,7 +34,7 @@ Engawa should sound like a calm, kind host on a veranda: warm, plain and unhurri
 ### Indonesian
 
 * Use friendly, everyday standard Indonesian with **kamu**, not *Anda*: the tone is a kind neighbour, not a government form.
-* Current terms: *jurnal* for the feature, *renungan* for an individual personal reflection/entry (avoid switching casually to *catatan*), *rumah teh*, *jam menyala* (lit hours), *ruang bersama* (the commons), and *frasa sandi* (passphrase). *Kata sandi* is more familiar but suggests a short password; reviewers are welcome to weigh in.
+* Current terms: *jurnal* for the feature, *renungan* for an individual personal reflection/entry (avoid switching casually to *catatan*), *musim gugur* for “autumn” (do not shorten the season name to *gugur* on its own), *rumah teh*, *jam menyala* (lit hours), *ruang bersama* (the commons), and *frasa sandi* (passphrase). *Kata sandi* is more familiar but suggests a short password; reviewers are welcome to weigh in.
 * Times use a full stop (21.00) as Indonesian style does; the app formats times with `Intl`, so only hand-written times in text need care.
 
 ## Placeholders and formatting

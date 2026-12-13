@@ -20,7 +20,7 @@ export default {
     note: 'Lentera ini hanya ada di tab browser ini dan padam saat kamu menutupnya.',
     another: 'Nyalakan lentera lain',
     format: '{second} {first}',
-    first: ['Senja', 'Sunyi', 'Gugur', 'Pagi', 'Jauh', 'Lembut', 'Rembulan', 'Dingin'],
+    first: ['Senja', 'Sunyi', 'Musim Gugur', 'Pagi', 'Jauh', 'Lembut', 'Rembulan', 'Dingin'],
     second: ['Hujan', 'Cemara', 'Kabut', 'Lentera', 'Sungai', 'Lumut', 'Lonceng', 'Dedalu'],
   },
   threshold: {

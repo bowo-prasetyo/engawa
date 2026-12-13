@@ -37,6 +37,10 @@ describe('i18n', () => {
     }
   })
 
+  it('uses the full Indonesian term for the autumn season', () => {
+    expect(messages.id.lantern.first[2]).toBe('Musim Gugur')
+  })
+
   it('detects a supported locale from browser preferences', () => {
     expect(detectLocale(['ja-JP', 'en-US'])).toBe('ja')
     expect(detectLocale(['fr-FR', 'id-ID'])).toBe('id')
