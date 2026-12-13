@@ -1,6 +1,6 @@
 # Translator Guide
 
-Engawa speaks English, Japanese and Indonesian. This guide is for anyone reviewing those translations or adding a new language. Reviews by fluent speakers are essential. The Japanese and Indonesian copy has not yet received a complete independent native-speaker review; passing automated checks must not be treated as proof of linguistic quality. In particular, do not mark safety, crisis, privacy or encryption copy as reviewed until a fluent reviewer has checked it against the English source.
+Engawa speaks English, Japanese and Indonesian. This guide is for anyone reviewing those translations or adding a new language. Reviews by fluent speakers are essential. The project maintainer reviewed both the Japanese and Indonesian translations on 2026-12-13. This records a maintainer review; it does not by itself certify an independent native-speaker review. Passing automated checks must not be treated as proof of linguistic quality. In particular, do not mark safety, crisis, privacy or encryption copy as independently reviewed until a fluent reviewer has checked it against the English source.
 
 ## Where the text lives
 
@@ -65,4 +65,5 @@ This is a larger change, so please open an issue first. It needs:
 
 ## Review record
 
-For each locale, record the reviewer, date, files/sections reviewed, and unresolved questions in the pull request. Reviewers should compare meaning against English, then assess natural phrasing in context. Give priority to crisis and emergency instructions, helpline names and hours, privacy/encryption limitations, consent, and irreversible actions. Automated tests cannot perform this review.
+- **2026-12-13 — Japanese (`ja`) and Indonesian (`id`):** the project maintainer reviewed both translations. Record this as a maintainer review, not as independent native-speaker certification. Any subsequent changes, especially to crisis/emergency instructions, helpline information, privacy/encryption limitations, consent or irreversible actions, need their own review record.
+- For future reviews, record the locale, reviewer, date, files/sections reviewed, and unresolved questions in the pull request. Reviewers should compare meaning against English, then assess natural phrasing in context. Give priority to crisis and emergency instructions, helpline names and hours, privacy/encryption limitations, consent, and irreversible actions. Automated tests cannot perform this review.
