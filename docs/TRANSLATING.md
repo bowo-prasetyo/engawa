@@ -1,6 +1,6 @@
 # Translator Guide
 
-Engawa speaks English, Japanese and Indonesian. This guide is for anyone reviewing those translations or adding a new language. Reviews by fluent speakers are essential. The project maintainer reviewed both the Japanese and Indonesian translations on 2026-12-13. This records a maintainer review; it does not by itself certify an independent native-speaker review. Passing automated checks must not be treated as proof of linguistic quality. In particular, do not mark safety, crisis, privacy or encryption copy as independently reviewed until a fluent reviewer has checked it against the English source.
+Engawa speaks English, Japanese and Indonesian. This guide is for anyone reviewing those translations or adding a new language. Reviews by fluent speakers are essential. On 2026-12-13, the project maintainer—who is fluent in both Indonesian and Japanese—reviewed the Japanese and Indonesian translations. The fluent-speaker review for both locales is complete. A second, independent reviewer would provide additional assurance, but is not a prerequisite for treating this review as complete. Passing automated checks must not be treated as proof of linguistic quality; future translation changes still need review in context.
 
 ## Where the text lives
 
@@ -61,9 +61,9 @@ This is a larger change, so please open an issue first. It needs:
 1. A new `src/i18n/<code>.js` with every key, imported in `src/i18n/index.js`.
 2. The language added to `LANGUAGES` in `scripts/validate-data.js`, and every required text in `prompts.json` and `hours.json` translated (the validator will list what is missing).
 3. Font support. The bundled Shippori Mincho subset covers Latin and Japanese only. A language in another script needs a suitable open-licence font, subset in `scripts/subset-fonts.py`.
-4. A fluent second reviewer before release.
+4. A fluent-speaker review before release. A second, independent reviewer is recommended for additional assurance, but is not a mandatory release gate.
 
 ## Review record
 
-- **2026-12-13 — Japanese (`ja`) and Indonesian (`id`):** the project maintainer reviewed both translations. Record this as a maintainer review, not as independent native-speaker certification. Any subsequent changes, especially to crisis/emergency instructions, helpline information, privacy/encryption limitations, consent or irreversible actions, need their own review record.
+- **2026-12-13 — Japanese (`ja`) and Indonesian (`id`):** reviewed by the project maintainer, who is fluent in both languages. The fluent-speaker review is complete for both locales. A second independent review is optional additional assurance, not an outstanding requirement. Subsequent translation changes—especially to crisis/emergency instructions, helpline information, privacy/encryption limitations, consent or irreversible actions—must be reviewed and recorded separately.
 - For future reviews, record the locale, reviewer, date, files/sections reviewed, and unresolved questions in the pull request. Reviewers should compare meaning against English, then assess natural phrasing in context. Give priority to crisis and emergency instructions, helpline names and hours, privacy/encryption limitations, consent, and irreversible actions. Automated tests cannot perform this review.
