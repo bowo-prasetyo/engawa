@@ -53,12 +53,15 @@ export function validateSupport(entries, today = new Date()) {
     if (!isNonEmpty(e.name?.en)) errors.push(`${where}: name.en is required`)
     if (typeof e.verified !== 'boolean') errors.push(`${where}: verified must be true or false`)
     if (e.contact?.web != null && !isHttpsUrl(e.contact.web)) errors.push(`${where}: contact.web must be an https URL`)
+    if (e.contact?.dial != null && !/^\+?\d{2,15}$/.test(e.contact.dial)) errors.push(`${where}: contact.dial must be digits only (optionally starting with +), e.g. "0120279338"`)
+    if (e.hours != null && !isNonEmpty(e.hours?.en)) errors.push(`${where}: hours must be an object with at least an "en" text`)
     if (e.verified !== true) {
       warnings.push(`${where}: not verified yet, so it is hidden in the app`)
       return
     }
     // Verified entries are shown to people who may be in crisis: hold them to a high bar.
     if (!isNonEmpty(e.contact?.phone) && !isNonEmpty(e.contact?.web)) errors.push(`${where}: a verified entry needs a phone number or website`)
+    if (isNonEmpty(e.contact?.phone) && !isNonEmpty(e.contact?.dial)) errors.push(`${where}: a verified phone number needs contact.dial (the digits to call)`)
     if (!isHttpsUrl(e.source)) errors.push(`${where}: a verified entry needs an https source URL`)
     if (!isIsoDate(e.last_verified)) {
       errors.push(`${where}: a verified entry needs last_verified (YYYY-MM-DD)`)

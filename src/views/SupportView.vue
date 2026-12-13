@@ -18,7 +18,9 @@ onMounted(async () => {
 const shown = computed(() => verifiedFor(resources.value, region.value))
 const regionName = (code) =>
   code === 'ALL' ? t('support.allRegions') : new Intl.DisplayNames([locale.value], { type: 'region' }).of(code)
-const field = (obj) => obj?.[locale.value] ?? obj?.en ?? ''
+const languageNames = (codes) =>
+  codes.map((code) => new Intl.DisplayNames([locale.value], { type: 'language' }).of(code)).join(', ')
+const field = (value) => (typeof value === 'string' ? value : value?.[locale.value] ?? value?.en ?? '')
 </script>
 
 <template>
@@ -43,7 +45,10 @@ const field = (obj) => obj?.[locale.value] ?? obj?.en ?? ''
           <dl>
             <template v-if="line.contact.phone">
               <dt>{{ t('support.phone') }}</dt>
-              <dd><a :href="`tel:${line.contact.phone.replace(/[^\d+]/g, '')}`">{{ line.contact.phone }}</a></dd>
+              <dd>
+                <a v-if="line.contact.dial" :href="`tel:${line.contact.dial}`">{{ line.contact.phone }}</a>
+                <template v-else>{{ line.contact.phone }}</template>
+              </dd>
             </template>
             <template v-if="line.contact.web">
               <dt>{{ t('support.web') }}</dt>
@@ -54,7 +59,7 @@ const field = (obj) => obj?.[locale.value] ?? obj?.en ?? ''
               <dd>{{ field(line.hours) }}</dd>
             </template>
             <dt>{{ t('support.languages') }}</dt>
-            <dd>{{ line.languages.join(', ') }}</dd>
+            <dd>{{ languageNames(line.languages) }}</dd>
           </dl>
           <p class="muted small">{{ t('support.verified', { date: line.last_verified }) }}</p>
         </li>

@@ -3,7 +3,7 @@
 
 The serif face is used only for Engawa's own fixed text: headings, greetings,
 lantern names and wisdom cards. Journal writing uses the system font. So we
-keep only the characters that appear in the UI strings and prompts, which
+keep only the characters that appear in the UI strings, prompts and helpline names, which
 turns several megabytes of Japanese font into a few tens of kilobytes.
 
 Run after adding or changing UI strings or prompts:
@@ -31,6 +31,7 @@ WEIGHTS = {400: "ShipporiMincho-Regular.ttf", 600: "ShipporiMincho-SemiBold.ttf"
 def text_sources():
     yield from sorted((ROOT / "src" / "i18n").glob("*.js"))
     yield ROOT / "public" / "data" / "prompts.json"
+    yield ROOT / "public" / "data" / "support.json"  # helpline names are headings
 
 
 def characters():

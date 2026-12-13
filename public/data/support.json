@@ -3,48 +3,48 @@
     "id": "intl-findahelpline",
     "country": "INTL",
     "languages": ["en"],
-    "name": { "en": "Find A Helpline (international directory)" },
-    "contact": { "phone": null, "web": "https://findahelpline.com/" },
-    "hours": null,
-    "source": null,
-    "last_verified": null,
-    "verified": false,
-    "notes": "Candidate. A maintainer must confirm the operator, URL and coverage before setting verified to true."
+    "name": { "en": "Find A Helpline (international directory)", "ja": "Find A Helpline（国際的な相談窓口一覧）", "id": "Find A Helpline (direktori internasional)" },
+    "contact": { "phone": null, "dial": null, "web": "https://findahelpline.com/" },
+    "hours": { "en": "Varies by country", "ja": "国によって異なります", "id": "Berbeda di setiap negara" },
+    "source": "https://findahelpline.com/",
+    "last_verified": "2026-12-13",
+    "verified": true,
+    "notes": "Directory of helplines by country. Phone numbers are listed per country on the site."
   },
   {
     "id": "jp-inochi-no-denwa",
     "country": "JP",
     "languages": ["ja"],
     "name": { "en": "Inochi no Denwa", "ja": "いのちの電話" },
-    "contact": { "phone": null, "web": null },
-    "hours": null,
-    "source": null,
-    "last_verified": null,
+    "contact": { "phone": "0570-064-556", "dial": "0570064556", "web": "https://inochinodenwa.org/" },
+    "hours": { "en": "Varies by prefecture", "ja": "都道府県によって異なります", "id": "Berbeda di setiap prefektur" },
+    "source": "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/",
+    "last_verified": "2026-12-13",
     "verified": false,
-    "notes": "Candidate. Fill in phone, website, hours and official source, then set verified to true."
+    "notes": "On hold: 0570-064-556 may be the MHLW unified mental-health consultation line (こころの健康相談統一ダイヤル) rather than Inochi no Denwa. Confirm the number against the source page, then set verified to true."
   },
   {
     "id": "jp-yorisoi-hotline",
     "country": "JP",
     "languages": ["ja"],
     "name": { "en": "Yorisoi Hotline", "ja": "よりそいホットライン" },
-    "contact": { "phone": null, "web": null },
-    "hours": null,
-    "source": null,
-    "last_verified": null,
-    "verified": false,
-    "notes": "Candidate. Fill in phone, website, hours and official source, then set verified to true."
+    "contact": { "phone": "0120-279-338", "dial": "0120279338", "web": "https://www.since2011.net/yorisoi/" },
+    "hours": { "en": "24 hours", "ja": "24時間", "id": "24 jam" },
+    "source": "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/",
+    "last_verified": "2026-12-13",
+    "verified": true,
+    "notes": ""
   },
   {
     "id": "id-kemenkes-mental-health",
     "country": "ID",
     "languages": ["id"],
-    "name": { "en": "Ministry of Health mental-health line", "id": "Layanan kesehatan jiwa Kementerian Kesehatan" },
-    "contact": { "phone": null, "web": null },
-    "hours": null,
-    "source": null,
-    "last_verified": null,
-    "verified": false,
-    "notes": "Candidate. Fill in phone, website, hours and official source, then set verified to true."
+    "name": { "en": "Ministry of Health mental-health line (119 ext. 8)", "ja": "インドネシア保健省 心の健康相談（119 内線8）", "id": "Layanan kesehatan jiwa Kementerian Kesehatan (119 ekstensi 8)" },
+    "contact": { "phone": "119, ekstensi 8", "dial": "119", "web": "https://www.instagram.com/p/DVsDHq4Dxc7/" },
+    "hours": { "en": "24 hours", "ja": "24時間", "id": "24 jam" },
+    "source": "https://www.komdigi.go.id/berita/artikel/detail/pusat-panggilan-119-dan-laman-resmi-pdskji-kini-bisa-layani-konsultasi-kesehatan-jiwa",
+    "last_verified": "2026-12-13",
+    "verified": true,
+    "notes": "Call 119, then choose extension 8 for mental-health support."
   }
 ]
