@@ -1,9 +1,10 @@
 // Wisdom cards from /data/prompts.json (design §7.3).
+import { dataUrl } from '../i18n/pages.js'
 let cache = null
 
 export async function loadPrompts(fetcher = globalThis.fetch) {
   if (cache) return cache
-  const response = await fetcher(`${import.meta.env.BASE_URL}data/prompts.json`)
+  const response = await fetcher(dataUrl('prompts.json'))
   if (!response.ok) throw new Error(`Could not load prompts (${response.status})`)
   cache = await response.json()
   return cache

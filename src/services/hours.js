@@ -2,6 +2,7 @@
 // current time, so every visitor's browser computes the same breath, bells
 // and card of the evening without any connection between them.
 import { hashString } from './prompts.js'
+import { dataUrl } from '../i18n/pages.js'
 
 export const MINUTE = 60_000
 export const DAY = 86_400_000
@@ -260,7 +261,7 @@ let cache = null
 
 export async function loadHours(fetcher = globalThis.fetch) {
   if (cache) return cache
-  const response = await fetcher(`${import.meta.env.BASE_URL}data/hours.json`)
+  const response = await fetcher(dataUrl('hours.json'))
   if (!response.ok) throw new Error(`Could not load lit hours (${response.status})`)
   cache = await response.json()
   return cache

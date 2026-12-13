@@ -290,7 +290,7 @@ engawa/
 │   ├── main.js, App.vue, router.js
 │   ├── styles/sanctuary.css
 │   ├── assets/fonts/             # subsetted Shippori Mincho + OFL.txt
-│   ├── i18n/                     # UI strings (en, ja, id)
+│   ├── i18n/                     # UI strings (en, ja, id); pages.js: language addresses
 │   ├── composables/              # sound, theme, session, prompts
 │   ├── services/
 │   │   ├── audio.js              # procedural soundscape (+ hour bell)
@@ -304,6 +304,7 @@ engawa/
 │   └── views/                    # Threshold, Journal, TeaHouse, Commons, Support, About
 ├── scripts/
 │   ├── validate-data.js          # schema + freshness checks for /data
+│   ├── locale-pages.js           # ./ja/, ./id/ pages, hreflang, sitemap (§7.7)
 │   └── subset-fonts.py           # rebuild the font subset
 ├── tests/
 ├── docs/DESIGN.md, docs/PHASE1.md
@@ -455,6 +456,23 @@ With a passphrase lock (§5.3), entries are stored sealed, and the lock record l
 { "id": "lock", "lock": { "version": 1, "kdf": { "name": "PBKDF2", "hash": "SHA-256", "iterations": 600000, "salt": "base64 (16 bytes)" }, "wrappedKey": { "iv": "base64", "data": "base64" } } }
 ```
 
+### 7.7 Language Pages and Search
+
+Language is chosen in the browser, so without help a search engine would only ever see English at one address. Each language therefore has its own address, built from the one `index.html` by `scripts/locale-pages.js`:
+
+| Address | Language | `<html>` |
+|---|---|---|
+| `./` | English, and the `x-default` | `lang="en"` |
+| `./ja/` | 日本語 | `lang="ja" data-locale="ja"` |
+| `./id/` | Bahasa Indonesia | `lang="id" data-locale="id"` |
+
+- **Same app, localized head.** Every page loads the same scripts. Its `<title>`, meta description and `<noscript>` text come from `meta.title`, `meta.description` and `meta.noscript` in that language's dictionary. Each page has a canonical link, `hreflang` links to the others plus `x-default`, and Open Graph tags for link previews (`og:locale`, and the image `docs/brand/social-preview.png`, copied into the build but kept out of the offline cache).
+- **Which language shows.** A language page always shows its language, because that is what the search result or shared link promised; visiting it does not change the saved choice. The root keeps the saved choice, then the browser's languages, as before. Choosing a language in the header moves the address to that language's page in place (`history.replaceState`, no reload), keeping the hash route, so a reload, bookmark or shared link keeps the language. Back and Forward follow the address.
+- **Paths.** The language pages sit one folder down, so their relative paths are rewritten to `../`. Data files are fetched from the app root (`dataUrl()` in `src/i18n/pages.js`), and the service worker is registered from `src/main.js` at the app root with the root as its scope, so all three pages work offline.
+- **Sitemap.** `sitemap.xml` lists the three pages with their alternates. Absolute URLs come from `package.json` `homepage`; a fork sets its own there or in `ENGAWA_SITE_URL` at build time. With neither, the absolute tags and the sitemap are left out and the pages still work.
+- **robots.txt.** Crawlers read `robots.txt` only at the root of a host, so a file inside a project site (`…github.io/engawa/robots.txt`) would be ignored. The sitemap is submitted directly instead, e.g. in Google Search Console or Bing Webmaster Tools. Without a `robots.txt`, everything may be crawled, which is what Engawa wants.
+- **Not yet.** Routes after the `#` (`#/teahouse`, `#/commons`) are not separate pages to a search engine; only the threshold of each language is indexed. Separate pages per route would need prerendering and history-mode routing, which is a larger change (see §11).
+
 ---
 
 ## 8. Visual, Aesthetic & Accessibility Direction
@@ -538,6 +556,7 @@ Each phase is releasable on its own and ships only when its exit criteria are me
 3. **Support data:** who re-checks crisis resources every six months?
 4. **Commons:** the directory is built and empty. Which places should be the first entries, and who can vouch for them?
 5. **Wording review:** who with mental-health experience could read the support and Shared Hours wording before Engawa is shared widely (§6.5)?
+6. **Search for each view:** only the threshold of each language is indexed (§7.7). Should the tea house, commons and other views become separate, prerendered pages? That means history-mode routing with a `404.html` fallback on GitHub Pages, and care for existing `#/` bookmarks and the offline cache.
 
 ---
 

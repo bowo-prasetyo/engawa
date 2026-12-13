@@ -7,6 +7,7 @@ Engawa speaks English, Japanese and Indonesian. This guide is for anyone reviewi
 | What | File | Notes |
 |---|---|---|
 | Interface text | `src/i18n/en.js`, `ja.js`, `id.js` | One file per language, same keys in each |
+| Search results and link previews | `meta.title`, `meta.description`, `meta.noscript` in the same files | Seen before anyone opens the app; keep the title within 60 characters and the description within 160 (tests check) |
 | Wisdom cards | `public/data/prompts.json` | `text.en`, `text.ja`, `text.id` |
 | Lit hours | `public/data/hours.json` | `label`, `place`, `references[].name` |
 | Helplines | `public/data/support.json` | Names, labels and hours; follow the helpline rules in CONTRIBUTING.md |
@@ -59,9 +60,10 @@ If you cannot run these, open a pull request anyway; CI runs the same checks.
 This is a larger change, so please open an issue first. It needs:
 
 1. A new `src/i18n/<code>.js` with every key, imported in `src/i18n/index.js`.
-2. The language added to `LANGUAGES` in `scripts/validate-data.js`, and every required text in `prompts.json` and `hours.json` translated (the validator will list what is missing).
-3. Font support. The bundled Shippori Mincho subset covers Latin and Japanese only. A language in another script needs a suitable open-licence font, subset in `scripts/subset-fonts.py`.
-4. A fluent-speaker review before release. A second, independent reviewer is recommended for additional assurance, but is not a mandatory release gate.
+2. The language added to `DICTIONARIES` (and its `og:locale`, such as `pt_BR`, to `OG_LOCALE`) in `scripts/locale-pages.js`, which gives it its own page at `./<code>/` with `hreflang` links and a sitemap entry (design §7.7).
+3. The language added to `LANGUAGES` in `scripts/validate-data.js`, and every required text in `prompts.json` and `hours.json` translated (the validator will list what is missing).
+4. Font support. The bundled Shippori Mincho subset covers Latin and Japanese only. A language in another script needs a suitable open-licence font, subset in `scripts/subset-fonts.py`.
+5. A fluent-speaker review before release. A second, independent reviewer is recommended for additional assurance, but is not a mandatory release gate.
 
 ## Review record
 

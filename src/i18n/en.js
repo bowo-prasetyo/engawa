@@ -1,5 +1,11 @@
 export default {
-  meta: { languageName: 'English' },
+  meta: {
+    languageName: 'English',
+    // Shown in search results and link previews: title up to ~60 characters, description up to ~160.
+    title: 'Engawa 縁側 · A calm, private journal and tea house',
+    description: 'A private journal, a gentle soundscape and a silent tea house. No accounts, no tracking: everything stays in your browser.',
+    noscript: 'Engawa needs JavaScript to keep your journal on this device.',
+  },
   brand: { name: 'Engawa', tagline: 'A quiet veranda between your inner room and the garden.' },
   nav: { threshold: 'Threshold', journal: 'Journal', teahouse: 'Tea house', commons: 'Commons', about: 'About', support: 'Need support now?', main: 'Main' },
   settings: {

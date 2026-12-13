@@ -18,6 +18,8 @@ npm run dev      # local server with hot reload
 npm run check    # data validation, tests and production build
 ```
 
+Each language has its own address: English at the root, Japanese at `./ja/` and Indonesian at `./id/`, each with its own title, description and `hreflang` links, and a `sitemap.xml` (design §7.7). The absolute URLs come from `homepage` in `package.json`; a fork sets its own there, or `ENGAWA_SITE_URL` when building.
+
 `npm run fonts` rebuilds the self-hosted font subset after you change UI strings or prompts (needs Python with `fonttools` and `brotli`). `npm run brand` rebuilds the logo, favicon and app icons (also needs `cairosvg`).
 
 ## Contributing

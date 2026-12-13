@@ -23,8 +23,14 @@ onBeforeUnmount(() => {
 })
 
 watch(
-  [() => route.meta.title, locale],
-  ([title]) => {
+  [() => route.meta.title, () => route.path, locale],
+  ([title, path]) => {
+    // The threshold is the page search engines show, so it carries the full
+    // descriptive title (meta.title) rather than "Threshold · Engawa".
+    if (path === '/') {
+      document.title = t('meta.title')
+      return
+    }
     const brand = locale.value === 'ja' ? '縁側' : `Engawa 縁側`
     document.title = title ? `${t(title)} · ${brand}` : brand
   },

@@ -1,6 +1,7 @@
 // The Neighborhood Commons (design §3.5, §7.4): a community-curated list of
 // welcoming real-world places, read from /data/commons.json. Engawa only
 // points to organizers' public pages; it never hosts conversation itself.
+import { dataUrl } from '../i18n/pages.js'
 
 export const KINDS = ['garden', 'diner', 'volunteer', 'tea', 'library', 'community-center', 'walk', 'other']
 
@@ -13,7 +14,7 @@ let cache = null
 
 export async function loadCommons(fetcher = globalThis.fetch) {
   if (cache) return cache
-  const response = await fetcher(`${import.meta.env.BASE_URL}data/commons.json`)
+  const response = await fetcher(dataUrl('commons.json'))
   if (!response.ok) throw new Error(`Could not load the commons (${response.status})`)
   cache = await response.json()
   return cache

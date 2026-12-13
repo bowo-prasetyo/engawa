@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
+import { localePages, SOCIAL_IMAGE } from './scripts/locale-pages.js'
 
 // Strict Content Security Policy (design §6.4). Phase 1 makes no network
 // requests to any other origin, so everything is 'self'. Added only to the
@@ -39,9 +40,12 @@ export default defineConfig({
   plugins: [
     vue(),
     contentSecurityPolicy(),
+    localePages(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'script', // external registerSW.js, so no inline script is needed
+      // Registered in src/main.js instead: the language pages live one folder
+      // down, and the worker must still come from (and cover) the app root.
+      injectRegister: false,
       includeAssets: ['favicon.ico', 'icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
       manifest: {
         name: 'Engawa 縁側',
@@ -62,6 +66,8 @@ export default defineConfig({
       workbox: {
         // Precache everything, fonts included, so Engawa works fully offline.
         globPatterns: ['**/*.{js,css,html,svg,png,ico,json,woff2}'],
+        // Only for link previews on other sites; not needed offline.
+        globIgnores: [SOCIAL_IMAGE],
       },
     }),
   ],

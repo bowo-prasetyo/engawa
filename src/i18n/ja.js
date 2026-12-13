@@ -1,5 +1,11 @@
 export default {
-  meta: { languageName: '日本語' },
+  meta: {
+    languageName: '日本語',
+    // Shown in search results and link previews: title up to ~60 characters, description up to ~160.
+    title: '縁側 Engawa · 静かな、ひとりのための日記と茶室',
+    description: 'ひとりのための日記、やさしい音、静かな茶室。アカウントも追跡もなく、記録はすべてこのブラウザの中に残ります。',
+    noscript: '縁側で日記をこの端末に保存するには、JavaScript が必要です。',
+  },
   brand: { name: '縁側', tagline: '心の内と庭のあいだにある、静かな縁側。' },
   nav: { threshold: '入り口', journal: '日記', teahouse: '茶室', commons: '集いの場', about: '縁側について', support: '今すぐ相談したいとき', main: 'メイン' },
   settings: {
