@@ -34,6 +34,7 @@ Most contributions are plain JSON files: wisdom cards, translations, lit hours, 
 - Phase 2 implementation notes: [docs/PHASE2.md](docs/PHASE2.md)
 - Phase 3 implementation notes: [docs/PHASE3.md](docs/PHASE3.md)
 - Phase 4 implementation notes: [docs/PHASE4.md](docs/PHASE4.md)
+- What Tsugite, Engawa's sibling app on the same site, reads from Engawa: [docs/TSUGITE_CONTRACT.md](docs/TSUGITE_CONTRACT.md)
 
 ## License
 
