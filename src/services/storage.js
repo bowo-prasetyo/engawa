@@ -6,6 +6,9 @@
 import { openDB, deleteDB } from 'idb'
 import { createLock, normalizeSealed, openEntry, openLock, rewrapLock, sealEntry } from './crypto.js'
 
+// Tsugite, which shares this origin, reads DB_NAME, the `entries` store and
+// each record's id, createdAt, text and encrypted (docs/TSUGITE_CONTRACT.md).
+// Changing them needs a matching change in Tsugite; tests/tsugite-contract.test.js checks them.
 export const DB_NAME = 'engawa'
 const DB_VERSION = 2
 const ENTRIES = 'entries'

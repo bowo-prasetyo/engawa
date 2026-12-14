@@ -1,6 +1,7 @@
 // Journal export / import formats (design §3.2).
 import { isLock } from './crypto.js'
 
+// Tsugite reads plain (version 1) exports (docs/TSUGITE_CONTRACT.md §2.2).
 export const EXPORT_FORMAT = 'engawa-journal'
 export const EXPORT_VERSION = 1 // plain entries
 export const LOCKED_EXPORT_VERSION = 2 // sealed entries plus the lock that opens them

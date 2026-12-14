@@ -458,6 +458,8 @@ With a passphrase lock (§5.3), entries are stored sealed, and the lock record l
 { "id": "lock", "lock": { "version": 1, "kdf": { "name": "PBKDF2", "hash": "SHA-256", "iterations": 600000, "salt": "base64 (16 bytes)" }, "wrappedKey": { "iv": "base64", "data": "base64" } } }
 ```
 
+**Read by Tsugite.** Engawa's sibling, [Tsugite](https://github.com/bowo-prasetyo/tsugite), shares this origin and can bring plain reflections in as fragments, read-only and only when the visitor asks. It relies on the database name, the `entries` store, the fields `id`, `createdAt`, `text` and `encrypted`, and the export format above. See [TSUGITE_CONTRACT.md](TSUGITE_CONTRACT.md) before changing any of them; `tests/tsugite-contract.test.js` checks them.
+
 ### 7.7 Language Pages and Search
 
 Language is chosen in the browser, so without help a search engine would only ever see English at one address. Each language therefore has its own address, built from the one `index.html` by `scripts/locale-pages.js`:
