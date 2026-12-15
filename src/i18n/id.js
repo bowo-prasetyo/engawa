@@ -250,6 +250,13 @@ export default {
     ],
     inspirationTitle: 'Inspirasi',
     inspiration: 'Engawa terinspirasi oleh gagasan Jepang ma (ruang kosong yang bermakna) dan ichi-go ichi-e (setiap pertemuan tak terulang), serta keramahan hangat dan membumi dalam tradisi bertutur Jawa. Dokumen desain di repositori kode menceritakan kisah lengkapnya.',
+    siblingsTitle: 'Ruang lain di rumah yang sama',
+    siblingsIntro: 'Engawa punya dua saudara, dibuat dengan semangat yang sama dan sama-sama menjaga privasimu. Masing-masing untuk saat yang berbeda.',
+    siblings: {
+      tsugite: { name: 'Tsugite 継手, sambungan kayu', text: 'Untuk membuat sesuatu yang kecil: buku catatan untuk merangkai pengamatan sehari-hari menjadi kisah, sajak, dan dongeng.' },
+      ishizue: { name: 'Ishizue 礎, batu fondasi', text: 'Untuk saat yang bising: napas untuk diikuti, kata-kata penenangmu sendiri, dan orang yang bisa dihubungi, sekali sentuh.' },
+    },
+    siblingsNote: 'Ketiganya berbagi situs web ini, tetapi masing-masing menyimpan datanya sendiri. Engawa tidak pernah membaca data mereka. Tsugite hanya membaca renunganmu saat kamu memintanya.',
     sourceTitle: 'Sumber terbuka',
     source: 'Engawa adalah perangkat lunak bebas dengan Mozilla Public License 2.0. Kartu renungan, terjemahan, dan daftar layanan bantuan adalah file sederhana yang bisa diperbaiki siapa saja.',
   },
