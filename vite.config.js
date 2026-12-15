@@ -68,6 +68,13 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,json,woff2}'],
         // Only for link previews on other sites; not needed offline.
         globIgnores: [SOCIAL_IMAGE],
+        // A new release takes over at once. The plugin only sets these itself
+        // when it injects its own registration, which Engawa does not (see
+        // injectRegister above); without them a new version waits until every
+        // Engawa tab is closed. src/services/updates.js then brings open pages
+        // up to date.
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],

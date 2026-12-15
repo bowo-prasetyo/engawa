@@ -254,5 +254,10 @@ export default {
     source: 'Engawa adalah perangkat lunak bebas dengan Mozilla Public License 2.0. Kartu renungan, terjemahan, dan daftar layanan bantuan adalah file sederhana yang bisa diperbaiki siapa saja.',
   },
   notFound: { title: 'Jalan ini kembali ke taman.', back: 'Kembali ke ambang' },
-  common: { skip: 'Lewati ke isi', offline: 'Kamu sedang luring. Semua di sini tetap berfungsi.' },
+  common: {
+    skip: 'Lewati ke isi',
+    offline: 'Kamu sedang luring. Semua di sini tetap berfungsi.',
+    updateReady: 'Versi baru Engawa sudah siap. Muat ulang kapan pun kamu mau: suara akan berhenti, dan jurnal yang terkunci akan meminta frasa sandinya lagi.',
+    reload: 'Muat ulang',
+  },
 }
