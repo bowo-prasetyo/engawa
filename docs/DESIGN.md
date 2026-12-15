@@ -108,7 +108,7 @@ Engawa's foundation. It works fully offline with nobody else online.
 * **Export** to JSON and Markdown so visitors own their reflections. **Import** from the JSON export.
 * **Persistence:** call `navigator.storage.persist()` on first save. If the browser refuses, show a gentle note recommending regular export.
 * **Optional passphrase lock** (Phase 3), for people who share a device. Details in §5.3. A lost passphrase cannot be recovered; the UI states this before the lock is set and asks the visitor to confirm they understand.
-* **Delete everything:** one control that wipes all local Engawa data.
+* **Delete everything:** one control that wipes all local Engawa data, and only Engawa's. [Tsugite](https://github.com/bowo-prasetyo/tsugite) and [Ishizue](https://github.com/bowo-prasetyo/ishizue) share this origin, so `src/services/clear.js` deletes the `engawa` database and the `engawa:` keys in `localStorage` and `sessionStorage`, never clears either storage wholesale, and never touches another app's database or cache. `tests/isolation.test.js` seeds both neighbors' data and checks it survives.
 
 ### 3.3 The Tea House (`/#/teahouse`): Shared Hours
 

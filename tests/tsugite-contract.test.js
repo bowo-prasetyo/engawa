@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { openDB, deleteDB } from 'idb'
 import { DB_NAME, addEntry, deleteJournal, enableLock } from '../src/services/storage.js'
 import { clearSettings, writeSetting } from '../src/services/settings.js'
+import { clearAllEngawaData } from '../src/services/clear.js'
 import { EXPORT_FORMAT, EXPORT_VERSION, LOCKED_EXPORT_VERSION, toJson, toLockedJson } from '../src/services/exporter.js'
 
 const FAST = { iterations: 1000 } // as in lock.test.js
@@ -72,9 +73,8 @@ describe('Engawa leaves Tsugite’s data alone (§3)', () => {
     await addEntry({ text: 'An Engawa reflection' })
     writeSetting('theme', 'night')
 
-    // What "Delete everything Engawa stores on this device" does (JournalView).
-    await deleteJournal()
-    clearSettings()
+    // "Delete everything Engawa stores on this device" (JournalView).
+    await clearAllEngawaData()
 
     expect(localStorage.getItem('engawa:theme')).toBeNull()
     expect(localStorage.getItem('tsugite:climate')).toBe('"tropical"')
@@ -88,7 +88,7 @@ describe('Engawa leaves Tsugite’s data alone (§3)', () => {
     const files = readdirSync('src', { recursive: true }).filter((f) => /\.(js|vue)$/.test(f))
     for (const file of files) {
       const code = readFileSync(`src/${file}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
-      expect(code, file).not.toMatch(/localStorage\.clear\(|Clear-Site-Data|caches\.delete\(|indexedDB\.deleteDatabase\(/)
+      expect(code, file).not.toMatch(/localStorage\.clear\(|sessionStorage\.clear\(|Clear-Site-Data|caches\.delete\(|indexedDB\.deleteDatabase\(/)
     }
   })
 })

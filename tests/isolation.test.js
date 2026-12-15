@@ -1,0 +1,96 @@
+// Engawa, Tsugite and Ishizue share an origin (bowo-prasetyo.github.io), and
+// with it IndexedDB, localStorage, sessionStorage and Cache Storage. Deleting
+// everything Engawa stores must leave both neighbors' data intact.
+import 'fake-indexeddb/auto'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { openDB, deleteDB } from 'idb'
+import { addEntry, deleteJournal, listEntries } from '../src/services/storage.js'
+import { writeSetting } from '../src/services/settings.js'
+import { clearAllEngawaData } from '../src/services/clear.js'
+
+const TSUGITE_FRAGMENT = { schemaVersion: 1, id: 'f1', createdAt: 1, updatedAt: 1, kind: 'scrap', text: 'A Tsugite scrap' }
+const ISHIZUE_STONE = { schemaVersion: 1, id: 's1', createdAt: 1, updatedAt: 1, text: 'My breath does not have to rush.', pinned: true, locale: 'en' }
+
+async function seedNeighbors() {
+  const tsugite = await openDB('tsugite', 1, {
+    upgrade(db) {
+      for (const store of ['fragments', 'bindings', 'works']) db.createObjectStore(store, { keyPath: 'id' })
+    },
+  })
+  await tsugite.put('fragments', TSUGITE_FRAGMENT)
+  tsugite.close()
+  const ishizue = await openDB('ishizue', 1, {
+    upgrade(db) {
+      db.createObjectStore('stones', { keyPath: 'id' }).createIndex('createdAt', 'createdAt')
+    },
+  })
+  await ishizue.put('stones', ISHIZUE_STONE)
+  ishizue.close()
+  localStorage.setItem('tsugite:climate', '"tropical"')
+  localStorage.setItem('ishizue:cadence', '"box"')
+  localStorage.setItem('unrelated', 'keep me')
+  sessionStorage.setItem('tsugite:draft', 'half a thought')
+  sessionStorage.setItem('ishizue:visit', '1')
+}
+
+beforeEach(async () => {
+  await deleteJournal()
+  await deleteDB('tsugite')
+  await deleteDB('ishizue')
+  // Test setup only: the app itself never clears storage wholesale.
+  localStorage.clear()
+  sessionStorage.clear()
+})
+afterEach(deleteJournal)
+
+describe('delete everything Engawa stores', () => {
+  it('removes Engawa’s journal and keys, and nothing of Tsugite’s or Ishizue’s', async () => {
+    await seedNeighbors()
+    await addEntry({ text: 'An Engawa reflection' })
+    writeSetting('theme', 'night')
+    sessionStorage.setItem('engawa:lantern', '{"hue":30}')
+    sessionStorage.setItem('engawa:mood', 'silence')
+
+    expect(await clearAllEngawaData()).toEqual({ storageBlocked: false })
+
+    // Engawa is gone...
+    expect(await listEntries()).toEqual([])
+    expect(Object.keys(localStorage).filter((k) => k.startsWith('engawa:'))).toEqual([])
+    expect(Object.keys(sessionStorage).filter((k) => k.startsWith('engawa:'))).toEqual([])
+
+    // ...Tsugite is untouched...
+    const tsugite = await openDB('tsugite', 1)
+    expect(await tsugite.getAll('fragments')).toEqual([TSUGITE_FRAGMENT])
+    tsugite.close()
+    expect(localStorage.getItem('tsugite:climate')).toBe('"tropical"')
+    expect(sessionStorage.getItem('tsugite:draft')).toBe('half a thought')
+
+    // ...and so is Ishizue.
+    const ishizue = await openDB('ishizue', 1)
+    expect(await ishizue.getAll('stones')).toEqual([ISHIZUE_STONE])
+    ishizue.close()
+    expect(localStorage.getItem('ishizue:cadence')).toBe('"box"')
+    expect(sessionStorage.getItem('ishizue:visit')).toBe('1')
+
+    expect(localStorage.getItem('unrelated')).toBe('keep me')
+  })
+
+  it('still deletes the journal when the browser blocks storage', async () => {
+    await addEntry({ text: 'Still here?' })
+    const blocked = () => {
+      throw new Error('SecurityError')
+    }
+    expect(await clearAllEngawaData({ local: blocked, session: blocked })).toEqual({ storageBlocked: true })
+    expect(await listEntries()).toEqual([])
+  })
+
+  it('never clears storage wholesale, touches caches or deletes a database by hand', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs')
+    const files = readdirSync('src', { recursive: true }).filter((f) => /\.(js|vue)$/.test(f))
+    for (const file of files) {
+      // Comments may name these calls to warn against them; code may not.
+      const code = readFileSync(`src/${file}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+      expect(code, file).not.toMatch(/localStorage\.clear\(|sessionStorage\.clear\(|Clear-Site-Data|caches\.delete\(|indexedDB\.deleteDatabase\(/)
+    }
+  })
+})
