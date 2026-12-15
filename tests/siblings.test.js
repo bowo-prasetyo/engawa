@@ -17,21 +17,25 @@ describe('sibling links', () => {
     expect(siblingUrl('tsugite', 'id')).toBe('https://bowo-prasetyo.github.io/tsugite/id/')
     expect(siblingUrl('tsugite', 'fr')).toBe('https://bowo-prasetyo.github.io/tsugite/')
     expect(siblingUrl('ishizue', 'ja')).toBe('https://bowo-prasetyo.github.io/ishizue/')
+    expect(siblingUrl('tsumugi', 'ja')).toBe('https://bowo-prasetyo.github.io/tsumugi/ja/')
+    expect(siblingUrl('tsumugi', 'en')).toBe('https://bowo-prasetyo.github.io/tsumugi/')
   })
 
   it.each([
     ['en', ''],
     ['ja', 'ja/'],
     ['id', 'id/'],
-  ])('About names both siblings with a link each (%s)', (lang, page) => {
+  ])('About names all three siblings with a link each (%s)', (lang, page) => {
     locale.value = lang
     const w = mount(AboutView)
     const links = w.findAll('.siblings a')
     expect(links.map((a) => a.attributes('href'))).toEqual([
       `https://bowo-prasetyo.github.io/tsugite/${page}`,
       'https://bowo-prasetyo.github.io/ishizue/',
+      `https://bowo-prasetyo.github.io/tsumugi/${page}`,
     ])
     for (const a of links) expect(a.attributes('target')).toBeUndefined()
     expect(w.text()).toContain(lang === 'ja' ? '継手' : 'Tsugite')
+    expect(w.text()).toContain('紡ぎ')
   })
 })

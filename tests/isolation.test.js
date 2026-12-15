@@ -1,6 +1,6 @@
-// Engawa, Tsugite and Ishizue share an origin (bowo-prasetyo.github.io), and
-// with it IndexedDB, localStorage, sessionStorage and Cache Storage. Deleting
-// everything Engawa stores must leave both neighbors' data intact.
+// Engawa, Tsugite, Ishizue and Tsumugi share an origin (bowo-prasetyo.github.io),
+// and with it IndexedDB, localStorage, sessionStorage and Cache Storage. Deleting
+// everything Engawa stores must leave all three neighbors' data intact.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { openDB, deleteDB } from 'idb'
@@ -9,6 +9,7 @@ import { writeSetting } from '../src/services/settings.js'
 import { clearAllEngawaData } from '../src/services/clear.js'
 
 const TSUGITE_FRAGMENT = { schemaVersion: 1, id: 'f1', createdAt: 1, updatedAt: 1, kind: 'scrap', text: 'A Tsugite scrap' }
+const TSUMUGI_THREAD = { schemaVersion: 1, id: 't1', createdAt: 1, updatedAt: 1, waymarkId: null, inwardNote: 'I was rushing.', outwardStep: 'I listened.', reflection: '', locale: 'en' }
 const ISHIZUE_STONE = { schemaVersion: 1, id: 's1', createdAt: 1, updatedAt: 1, text: 'My breath does not have to rush.', pinned: true, locale: 'en' }
 
 async function seedNeighbors() {
@@ -26,17 +27,30 @@ async function seedNeighbors() {
   })
   await ishizue.put('stones', ISHIZUE_STONE)
   ishizue.close()
+  // Tsumugi
+  const tsumugi = await openDB('tsumugi', 1, {
+    upgrade(database) {
+      database.createObjectStore('threads', { keyPath: 'id' }).createIndex('createdAt', 'createdAt')
+      database.createObjectStore('compass', { keyPath: 'id' }).createIndex('createdAt', 'createdAt')
+    },
+  })
+  await tsumugi.put('threads', TSUMUGI_THREAD)
+  tsumugi.close()
+  localStorage.setItem('tsumugi:focusMood', '"neighborly"')
+  localStorage.setItem('tsumugi:logLock', '{"salt":"c2FsdA==","hash":"aGFzaA==","iterations":1000}')
   localStorage.setItem('tsugite:climate', '"tropical"')
   localStorage.setItem('ishizue:cadence', '"box"')
   localStorage.setItem('unrelated', 'keep me')
   sessionStorage.setItem('tsugite:draft', 'half a thought')
   sessionStorage.setItem('ishizue:visit', '1')
+  sessionStorage.setItem('tsumugi:visit', '1')
 }
 
 beforeEach(async () => {
   await deleteJournal()
   await deleteDB('tsugite')
   await deleteDB('ishizue')
+  await deleteDB('tsumugi')
   // Test setup only: the app itself never clears storage wholesale.
   localStorage.clear()
   sessionStorage.clear()
@@ -44,7 +58,7 @@ beforeEach(async () => {
 afterEach(deleteJournal)
 
 describe('delete everything Engawa stores', () => {
-  it('removes Engawa’s journal and keys, and nothing of Tsugite’s or Ishizue’s', async () => {
+  it('removes Engawa’s journal and keys, and nothing of Tsugite’s, Ishizue’s or Tsumugi’s', async () => {
     await seedNeighbors()
     await addEntry({ text: 'An Engawa reflection' })
     writeSetting('theme', 'night')
@@ -65,12 +79,20 @@ describe('delete everything Engawa stores', () => {
     expect(localStorage.getItem('tsugite:climate')).toBe('"tropical"')
     expect(sessionStorage.getItem('tsugite:draft')).toBe('half a thought')
 
-    // ...and so is Ishizue.
+    // ...and so is Ishizue...
     const ishizue = await openDB('ishizue', 1)
     expect(await ishizue.getAll('stones')).toEqual([ISHIZUE_STONE])
     ishizue.close()
     expect(localStorage.getItem('ishizue:cadence')).toBe('"box"')
     expect(sessionStorage.getItem('ishizue:visit')).toBe('1')
+
+    // ...and Tsumugi.
+    const tsumugi = await openDB('tsumugi', 1)
+    expect(await tsumugi.getAll('threads')).toEqual([TSUMUGI_THREAD])
+    tsumugi.close()
+    expect(localStorage.getItem('tsumugi:focusMood')).toBe('"neighborly"')
+    expect(localStorage.getItem('tsumugi:logLock')).toContain('"iterations":1000')
+    expect(sessionStorage.getItem('tsumugi:visit')).toBe('1')
 
     expect(localStorage.getItem('unrelated')).toBe('keep me')
   })
