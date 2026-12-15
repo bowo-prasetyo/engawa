@@ -2,7 +2,7 @@
 import { useI18n } from '../i18n/index.js'
 import { siblingUrl } from '../services/siblings.js'
 const { t, locale } = useI18n()
-const SIBLINGS = ['tsugite', 'ishizue']
+const SIBLINGS = ['tsugite', 'ishizue', 'tsumugi']
 </script>
 
 <template>
