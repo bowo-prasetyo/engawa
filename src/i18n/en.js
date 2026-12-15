@@ -254,5 +254,10 @@ export default {
     source: 'Engawa is free software under the Mozilla Public License 2.0. Wisdom cards, translations and support resources are plain files anyone can improve.',
   },
   notFound: { title: 'This path leads back to the garden.', back: 'Return to the threshold' },
-  common: { skip: 'Skip to content', offline: 'You are offline. Everything here still works.' },
+  common: {
+    skip: 'Skip to content',
+    offline: 'You are offline. Everything here still works.',
+    updateReady: 'A new version of Engawa is ready. Reload whenever it suits you: the sound will stop, and a locked journal will ask for its passphrase again.',
+    reload: 'Reload',
+  },
 }

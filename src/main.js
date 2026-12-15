@@ -4,6 +4,9 @@ import App from './App.vue'
 import { createAppRouter } from './router.js'
 import { applyDocumentLang } from './i18n/index.js'
 import { appRoot, pageLocale } from './i18n/pages.js'
+import { watchForUpdates } from './services/updates.js'
+import { useSoundscape } from './composables/useSoundscape.js'
+import { useJournalLock } from './composables/useJournalLock.js'
 
 applyDocumentLang()
 createApp(App).use(createAppRouter()).mount('#app')
@@ -13,6 +16,12 @@ createApp(App).use(createAppRouter()).mount('#app')
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   addEventListener('load', () => {
     const root = appRoot(location.href, pageLocale())
-    navigator.serviceWorker.register(new URL('sw.js', root), { scope: root.pathname })
+    const registration = navigator.serviceWorker.register(new URL('sw.js', root), { scope: root.pathname })
+    registration.catch(() => {}) // Engawa still works online without the worker.
+    // Start watching before the new worker can take over. A reload would stop
+    // the sound and lock an unlocked journal, so those wait for the visitor.
+    const sound = useSoundscape()
+    const journal = useJournalLock()
+    watchForUpdates({ registration, busy: () => sound.state.playing || journal.state.status === 'unlocked' })
   })
 }
