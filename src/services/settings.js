@@ -1,7 +1,7 @@
 // Small, non-sensitive preferences (language, theme, sound levels) live in
 // localStorage so they can be read synchronously before the first render.
 // Journal entries live in IndexedDB (see storage.js).
-const PREFIX = 'engawa:'
+export const PREFIX = 'engawa:'
 
 function store() {
   try {

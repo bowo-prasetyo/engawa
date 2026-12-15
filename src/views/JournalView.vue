@@ -12,7 +12,6 @@ import {
   removeEntry,
   listEntries,
   importEntries,
-  deleteJournal,
   requestPersistence,
   getLock,
   listSealed,
@@ -24,7 +23,7 @@ import {
 import { toJson, toLockedJson, toMarkdown, parseExport, exportFileName, downloadFile } from '../services/exporter.js'
 import { WrongPassphraseError } from '../services/crypto.js'
 import { promptText } from '../services/prompts.js'
-import { clearSettings } from '../services/settings.js'
+import { clearAllEngawaData } from '../services/clear.js'
 
 const { t, locale } = useI18n()
 const { mood } = useSession()
@@ -192,13 +191,7 @@ async function openLockedFile() {
 }
 
 async function wipe() {
-  await deleteJournal()
-  clearSettings()
-  try {
-    sessionStorage.clear()
-  } catch {
-    // nothing to clear
-  }
+  await clearAllEngawaData() // Engawa's own data only: Tsugite and Ishizue share this origin
   confirmingWipe.value = false
   lockedFile.value = null
   lock.reset()
