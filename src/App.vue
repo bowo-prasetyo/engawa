@@ -4,6 +4,7 @@ import { RouterView, useRoute } from 'vue-router'
 import { useI18n } from './i18n/index.js'
 import AppHeader from './components/AppHeader.vue'
 import SoundscapePanel from './components/SoundscapePanel.vue'
+import SiteFooter from './components/SiteFooter.vue'
 import { updateReady } from './services/updates.js'
 
 const { t, locale } = useI18n()
@@ -67,6 +68,7 @@ watch(
       </Transition>
     </RouterView>
   </main>
+  <SiteFooter />
   <SoundscapePanel />
 </template>
 
