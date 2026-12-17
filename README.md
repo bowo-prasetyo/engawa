@@ -34,15 +34,17 @@ Engawa is not a crisis or counseling service. "Need support now?" is on every sc
 * The journal stays in this browser, on this device. Engawa asks the browser to keep it through clean-ups, and **Delete everything Engawa stores on this device** removes all of Engawa's data, and only Engawa's.
 * Engawa never connects visitors to each other. The design explains why a solo, open-source project should not host conversation ([DESIGN.md §3.4, §6.4](docs/DESIGN.md)).
 
-## A sanctuary of three rooms
+## A sanctuary of five rooms
 
-Engawa is the first of three sibling apps, all drawing on the Wali Songo's quiet tradition and on Japanese architecture:
+Engawa is the first of five sibling apps, all drawing on the Wali Songo's quiet tradition and on Japanese architecture:
 
 * **Engawa** (縁側, the veranda): unhurried evening rest.
 * [**Tsugite**](https://github.com/bowo-prasetyo/tsugite) (継手, the joinery): binding everyday fragments into vignettes, verse, fables and collages.
 * [**Ishizue**](https://github.com/bowo-prasetyo/ishizue) (礎, the foundation stone): a pocket anchor for loud moments.
+* [**Tsumugi**](https://github.com/bowo-prasetyo/tsumugi) (紡ぎ, the spun thread): a quiet question paired with a small kindness, for everyday life with others.
+* [**Shikii**](https://github.com/bowo-prasetyo/shikii) (敷居, the threshold): one everyday moment to notice before stepping into shared spaces, and private field notes.
 
-The three are served from `bowo-prasetyo.github.io`, so they share the browser's storage. Engawa only ever uses the IndexedDB database `engawa` and `localStorage` and `sessionStorage` keys starting with `engawa:`. Never clear storage wholesale: `tests/isolation.test.js` seeds Tsugite's and Ishizue's data and checks that clearing Engawa leaves both intact.
+The five are served from `bowo-prasetyo.github.io`, so they share the browser's storage. Engawa only ever uses the IndexedDB database `engawa` and `localStorage` and `sessionStorage` keys starting with `engawa:`. Never clear storage wholesale: `tests/isolation.test.js` seeds the four siblings' data and checks that clearing Engawa leaves all of it intact.
 
 Tsugite can bring journal reflections in as scraps, read-only and only when the visitor asks; [docs/TSUGITE_CONTRACT.md](docs/TSUGITE_CONTRACT.md) lists what it relies on, and `tests/tsugite-contract.test.js` checks it here.
 

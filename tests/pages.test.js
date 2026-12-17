@@ -144,7 +144,7 @@ describe('introduction for crawlers', () => {
 
   it('links the sibling apps in the page language', () => {
     const id = appDiv(localizeHtml(BUILT, 'id', SITE))
-    for (const app of ['tsugite', 'ishizue', 'tsumugi']) {
+    for (const app of ['tsugite', 'ishizue', 'tsumugi', 'shikii']) {
       expect(id).toContain(`<a href="https://bowo-prasetyo.github.io/${app}/id/">`)
     }
     const en = appDiv(localizeHtml(BUILT, 'en', null))
