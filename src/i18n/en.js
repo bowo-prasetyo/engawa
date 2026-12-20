@@ -251,6 +251,7 @@ export default {
     inspirationTitle: 'Inspiration',
     inspiration: 'Engawa draws on the Japanese ideas of ma (meaningful empty space) and ichi-go ichi-e (each encounter is unrepeatable), and on the warm, practical hospitality of Javanese storytelling traditions. The design document in the source repository tells the full story.',
     siblingsTitle: 'Other rooms in the house',
+    instruments: 'Instruments, all apps by Bowo Prasetyo',
     siblingsIntro: 'Engawa has four siblings, built in the same spirit and just as private. Each is for a different moment.',
     siblings: {
       tsugite: { name: 'Tsugite 継手, the joinery', text: 'For making something small: a notebook for joining everyday observations into vignettes, verse and fables.' },

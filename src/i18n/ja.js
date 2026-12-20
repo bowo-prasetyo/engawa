@@ -251,6 +251,7 @@ export default {
     inspirationTitle: 'インスピレーション',
     inspiration: '縁側は、「間」や「一期一会」といった日本の考え方と、ジャワの語りの伝統にある温かく実践的なもてなしの心から着想を得ています。詳しくはソースリポジトリの設計書をご覧ください。',
     siblingsTitle: '同じ家のほかの部屋',
+    instruments: 'Instruments：Bowo Prasetyo のアプリ一覧',
     siblingsIntro: '縁側には、同じ考えでつくられた兄弟が四つあります。どれも、あなたの書いたものを外へ送りません。それぞれ、違うときのための場所です。',
     siblings: {
       tsugite: { name: '継手（Tsugite）', text: '小さなものをつくるときに。日々の気づきをつなぎ、小品や連句、物語にするノート。' },
