@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AboutView from '../src/views/AboutView.vue'
-import { siblingUrl } from '../src/services/siblings.js'
+import { instrumentsUrl, siblingUrl } from '../src/services/siblings.js'
 import { locale } from '../src/i18n/index.js'
 
 afterEach(() => {
@@ -41,5 +41,13 @@ describe('sibling links', () => {
     expect(w.text()).toContain(lang === 'ja' ? '継手' : 'Tsugite')
     expect(w.text()).toContain('紡ぎ')
     expect(w.text()).toContain('敷居')
+  })
+
+  it('link to Instruments in the visitor language, with no parameters', () => {
+    expect(instrumentsUrl()).toBe('https://bowo-prasetyo.github.io/projects/')
+    expect(instrumentsUrl('en')).toBe('https://bowo-prasetyo.github.io/projects/')
+    expect(instrumentsUrl('id')).toBe('https://bowo-prasetyo.github.io/projects/id/')
+    expect(instrumentsUrl('ja')).toBe('https://bowo-prasetyo.github.io/projects/ja/')
+    expect(instrumentsUrl('fr')).toBe('https://bowo-prasetyo.github.io/projects/')
   })
 })

@@ -251,6 +251,7 @@ export default {
     inspirationTitle: 'Inspirasi',
     inspiration: 'Engawa terinspirasi oleh gagasan Jepang ma (ruang kosong yang bermakna) dan ichi-go ichi-e (setiap pertemuan tak terulang), serta keramahan hangat dan membumi dalam tradisi bertutur Jawa. Dokumen desain di repositori kode menceritakan kisah lengkapnya.',
     siblingsTitle: 'Ruang lain di rumah yang sama',
+    instruments: 'Instruments, semua aplikasi Bowo Prasetyo',
     siblingsIntro: 'Engawa punya empat saudara, dibuat dengan semangat yang sama dan sama-sama menjaga privasimu. Masing-masing untuk saat yang berbeda.',
     siblings: {
       tsugite: { name: 'Tsugite 継手, sambungan kayu', text: 'Untuk membuat sesuatu yang kecil: buku catatan untuk merangkai pengamatan sehari-hari menjadi kisah, sajak, dan dongeng.' },
